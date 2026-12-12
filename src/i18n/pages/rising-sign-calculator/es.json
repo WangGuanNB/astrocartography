@@ -275,7 +275,24 @@
       "geoTitle": "Mismo momento — distintas ciudades, distintos ascendentes",
       "geoSubtitle": "Tu ascendente cambia según el lugar. Descubre el panorama completo con Astrocartography.",
       "ctaChart": "Explorar mi carta en el mapa mundial",
-      "ctaAskAi": "Seguir con Ask AI en mi carta completa"
+      "ctaAskAi": "Seguir con Ask AI en mi carta completa",
+      "ctaRelocation": "Probar una ciudad en la Carta de Relocalización",
+      "rulerHouseSummary": "Enfoque de tu regente: con {planet} en {sign} en la casa {house}, tu ascendente {rising} canaliza su energía sobre todo hacia {theme}.",
+      "astroBridge": "Como {planet} rige tu Ascendente en {rising}, tus líneas de {planet} tienen un peso especial en tu mapa mundial de AstroCarto.org, y mudarte cambia qué ascendente y casas lideran en cada ciudad.",
+      "houseThemes": {
+        "1": "tu identidad personal, iniciativa propia y forma de abrir nuevos caminos",
+        "2": "los ingresos, los valores personales, la estabilidad material y la autoestima",
+        "3": "la comunicación, el aprendizaje, los intercambios cotidianos y el entorno cercano",
+        "4": "el hogar, las raíces, la vida familiar y la seguridad emocional",
+        "5": "la creatividad, el romance, la expresión personal y el disfrute",
+        "6": "las rutinas diarias, el oficio, los hábitos de salud y el servicio práctico",
+        "7": "las relaciones uno a uno, la pareja y las colaboraciones cercanas",
+        "8": "los recursos compartidos, la profundidad emocional y la transformación personal",
+        "9": "los viajes, la formación superior, la publicación y la expansión de tu visión",
+        "10": "la carrera profesional, la reputación pública y los logros a largo plazo",
+        "11": "la comunidad, las amistades, las redes y los proyectos de futuro",
+        "12": "el mundo interior, la intuición, el trabajo tras bambalinas y el descanso profundo"
+      }
     },
     "deepReport": {
       "title": "Informe profundo personalizado del ascendente",

@@ -275,7 +275,24 @@
       "geoTitle": "Same moment—different cities, different rising signs",
       "geoSubtitle": "Your ascendant changes by location. See the full picture with Astrocartography.",
       "ctaChart": "Explore my chart on the world map",
-      "ctaAskAi": "Continue with Ask AI on my full chart"
+      "ctaAskAi": "Continue with Ask AI on my full chart",
+      "ctaRelocation": "Test a city in the Relocation Chart Calculator",
+      "rulerHouseSummary": "Chart ruler focus: With {planet} in {sign} in House {house}, your {rising} rising channels its energy primarily into {theme}.",
+      "astroBridge": "Because {planet} rules your {rising} Ascendant, your {planet} planetary lines carry extra weight on your AstroCarto.org world map—and relocating shifts which rising sign and houses lead in a new city.",
+      "houseThemes": {
+        "1": "personal identity, self-direction, and how you initiate new chapters",
+        "2": "income, personal values, practical security, and self-worth",
+        "3": "communication, writing, learning, siblings, and everyday movement",
+        "4": "home, roots, family dynamics, and emotional grounding",
+        "5": "creativity, romance, self-expression, and joy",
+        "6": "daily routines, craft, health habits, and practical service",
+        "7": "one-on-one partnerships, collaborations, and close relationships",
+        "8": "shared resources, emotional depth, trust, and personal transformation",
+        "9": "travel, higher learning, publishing, and expanding your worldview",
+        "10": "career direction, public reputation, and long-term visibility",
+        "11": "community, friendships, networks, and future-facing goals",
+        "12": "solitude, intuition, behind-the-scenes work, and inner renewal"
+      }
     },
     "deepReport": {
       "title": "Personalized rising-sign deep report",

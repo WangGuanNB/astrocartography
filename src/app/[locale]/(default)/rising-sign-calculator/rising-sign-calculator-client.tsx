@@ -74,6 +74,10 @@ type ToolLabels = {
     geoSubtitle: string;
     ctaChart: string;
     ctaAskAi: string;
+    ctaRelocation?: string;
+    rulerHouseSummary?: string;
+    astroBridge?: string;
+    houseThemes?: Record<string, string>;
   };
   deepReport: {
     title: string;
@@ -261,6 +265,9 @@ function extractTextFromAIDataStreamLines(lines: string[]) {
     .join("");
 }
 
+const RISING_SIGN_SNAPSHOT_KEY = "astrocarto_rising_sign_snapshot_v1";
+const RISING_SIGN_SNAPSHOT_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+
 export default function RisingSignCalculatorClient({ tool }: { tool: ToolLabels }) {
   const params = useParams();
   const locale = (params?.locale as string) || "en";
@@ -281,6 +288,31 @@ export default function RisingSignCalculatorClient({ tool }: { tool: ToolLabels 
 
   useEffect(() => {
     setTimezoneOptions([...new Set([...INITIAL_TIMEZONES, ...getSupportedTimeZones()])]);
+    try {
+      const raw = window.localStorage.getItem(RISING_SIGN_SNAPSHOT_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (
+        !saved ||
+        typeof saved.ts !== "number" ||
+        Date.now() - saved.ts > RISING_SIGN_SNAPSHOT_TTL_MS ||
+        !saved.birthDate ||
+        !saved.birthTime ||
+        !saved.birthLocation ||
+        !saved.result
+      ) {
+        return;
+      }
+      setBirthDate(saved.birthDate);
+      setBirthTime(saved.birthTime);
+      setBirthLocation(saved.birthLocation);
+      if (typeof saved.manualTimezone === "string") setManualTimezone(saved.manualTimezone);
+      if (typeof saved.useCoordinates === "boolean") setUseCoordinates(saved.useCoordinates);
+      if (saved.selectedLocationCoords) setSelectedLocationCoords(saved.selectedLocationCoords);
+      setResult(saved.result);
+    } catch {
+      // Ignore storage errors
+    }
   }, []);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -408,6 +440,23 @@ export default function RisingSignCalculatorClient({ tool }: { tool: ToolLabels 
         return;
       }
       setResult(json.data);
+      try {
+        window.localStorage.setItem(
+          RISING_SIGN_SNAPSHOT_KEY,
+          JSON.stringify({
+            birthDate,
+            birthTime,
+            birthLocation: birthLocation.trim(),
+            manualTimezone,
+            useCoordinates,
+            selectedLocationCoords: birthCoordinates || null,
+            result: json.data,
+            ts: Date.now(),
+          })
+        );
+      } catch {
+        // Ignore storage errors
+      }
     } catch {
       setError(tool.errors.generic);
     } finally {
@@ -718,26 +767,57 @@ export default function RisingSignCalculatorClient({ tool }: { tool: ToolLabels 
                 >
                   {tool.result.title}
                 </h2>
-                <p className="mt-2 text-sm text-amber-200/80">{tool.result.timeAccuracyNote}</p>
-                <p className="mt-2 text-xs text-white/70">
-                  {tool.form.timezone}: {result.birthData.timezone} · {getTimezoneOffsetLabel(
-                    result.birthData.date, result.birthData.time, result.birthData.timezone,
+                <div className="mt-4 rounded-xl border border-purple-400/25 bg-purple-500/10 p-4 md:p-5 space-y-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <div className="text-xs uppercase tracking-wide text-purple-300">
+                        {tool.result.sign}
+                      </div>
+                      <div className="mt-0.5 text-2xl font-bold text-white">
+                        {result.ascendant.sign} {formatDeg(result.ascendant.degree)}
+                      </div>
+                    </div>
+                    <div className="text-sm text-white/85">
+                      <span className="text-purple-300">{tool.result.ruler}:</span>{" "}
+                      <span className="font-medium">{formatRulerLine(result.chartRuler)}</span>
+                    </div>
+                  </div>
+                  {interpretation && (
+                    <p className="text-sm leading-relaxed text-white/90">
+                      {interpretation}
+                    </p>
                   )}
-                </p>
-                <p className="mt-2 text-xs text-white/50">{tool.result.methodologyNote}</p>
+                  {tool.result.rulerHouseSummary &&
+                    tool.result.houseThemes &&
+                    result.chartRuler.sign &&
+                    result.chartRuler.house != null &&
+                    tool.result.houseThemes[String(result.chartRuler.house)] && (
+                      <p className="rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm leading-relaxed text-purple-100">
+                        {fillTemplate(tool.result.rulerHouseSummary, {
+                          ...rulerVars,
+                          theme: tool.result.houseThemes[String(result.chartRuler.house)],
+                        })}
+                      </p>
+                    )}
+                </div>
                 {result.ascendant.cuspSensitivity === "early" && (
-                  <p className="mt-2 text-sm text-orange-200/90">{tool.result.cuspWarningEarly}</p>
+                  <p className="mt-3 text-sm text-orange-200/90">{tool.result.cuspWarningEarly}</p>
                 )}
                 {result.ascendant.cuspSensitivity === "late" && (
-                  <p className="mt-2 text-sm text-orange-200/90">{tool.result.cuspWarningLate}</p>
+                  <p className="mt-3 text-sm text-orange-200/90">{tool.result.cuspWarningLate}</p>
                 )}
-                <div className="mt-4 space-y-2 text-sm text-white/90">
+                <div className="mt-3 space-y-1 text-xs text-white/60">
                   <p>
-                    <span className="text-purple-300">{tool.result.sign}:</span>{" "}
-                    {result.ascendant.sign} {formatDeg(result.ascendant.degree)}
+                    {tool.form.timezone}: {result.birthData.timezone} · {getTimezoneOffsetLabel(
+                      result.birthData.date, result.birthData.time, result.birthData.timezone,
+                    )}
                   </p>
+                  <p className="text-amber-200/80">{tool.result.timeAccuracyNote}</p>
+                  <p className="text-white/50">{tool.result.methodologyNote}</p>
+                </div>
+                <div className="mt-5 pt-5 border-t border-white/10 space-y-2 text-sm text-white/90">
                   <div>
-                    <p className="text-purple-300">{tool.result.rulersTitle}</p>
+                    <p className="text-purple-300 font-medium">{tool.result.rulersTitle}</p>
                     <p className="mt-1">
                       <span className="text-white/60">{tool.result.modernRulerLabel}: </span>
                       {formatRulerLine(result.chartRuler)}
@@ -770,12 +850,6 @@ export default function RisingSignCalculatorClient({ tool }: { tool: ToolLabels 
                       />
                     )}
                   </div>
-                  {interpretation && (
-                    <p>
-                      <span className="text-purple-300">{tool.result.interpretation}:</span>{" "}
-                      {interpretation}
-                    </p>
-                  )}
                 </div>
               </div>
 
@@ -994,10 +1068,18 @@ export default function RisingSignCalculatorClient({ tool }: { tool: ToolLabels 
                       </li>
                     ))}
                   </ul>
+                  {tool.result.astroBridge && result.chartRuler.planet && (
+                    <p className="mt-3 text-sm leading-relaxed text-purple-100/90">
+                      {fillTemplate(tool.result.astroBridge, {
+                        rising: result.ascendant.sign,
+                        planet: result.chartRuler.planet,
+                      })}
+                    </p>
+                  )}
                 </div>
               )}
 
-              <div>
+              <div className="grid gap-3 sm:grid-cols-2">
                 <a
                   href={chartUrl || "#"}
                   className={cn(
@@ -1006,6 +1088,12 @@ export default function RisingSignCalculatorClient({ tool }: { tool: ToolLabels 
                   )}
                 >
                   {tool.result.ctaChart}
+                </a>
+                <a
+                  href={`${localePrefix}/relocation-chart-calculator/`}
+                  className="inline-flex w-full items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 py-3 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10"
+                >
+                  {tool.result.ctaRelocation || "Check a city's relocation chart"}
                 </a>
               </div>
             </CardContent>
