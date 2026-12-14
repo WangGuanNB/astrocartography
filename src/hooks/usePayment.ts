@@ -35,6 +35,7 @@ import { toast } from 'sonner';
 import { PricingItem } from '@/types/blocks/pricing';
 import { PaymentMethod } from '@/components/payment/PaymentMethodSelector';
 import { paymentEvents } from '@/lib/analytics';
+import { savePostPayReturnUrl } from '@/components/payment/post-pay-guide';
 
 export function usePayment() {
   const { user, setShowSignModal } = useAppContext();
@@ -68,6 +69,7 @@ export function usePayment() {
     item: PricingItem,
     cn_pay: boolean = false
   ): Promise<{ needAuth?: boolean; showingSelector?: boolean; success?: boolean; message?: string }> => {
+    savePostPayReturnUrl();
     if (!user) {
       setShowSignModal(true);
       return { needAuth: true };
@@ -186,6 +188,7 @@ export function usePayment() {
       if (paymentMethod === "paypal" || data.payment_method === "paypal") {
         const { approval_url } = data;
         if (approval_url) {
+          savePostPayReturnUrl();
           paymentEvents.paymentInitiated(
             planName,
             planPrice,
@@ -214,6 +217,7 @@ export function usePayment() {
         return { success: false };
       }
 
+      savePostPayReturnUrl();
       paymentEvents.paymentInitiated(
         planName,
         planPrice,

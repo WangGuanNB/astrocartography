@@ -47,6 +47,17 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December"
 ]
 
+function parseDateValue(raw?: string): Date | undefined {
+  if (!raw) return undefined
+  const m = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (m) {
+    const localDate = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+    return Number.isNaN(localDate.getTime()) ? undefined : localDate
+  }
+  const parsed = new Date(raw)
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed
+}
+
 export function DatePicker({
   id,
   value,
@@ -58,15 +69,15 @@ export function DatePicker({
   disabled,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
-  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(
-    value ? new Date(value) : undefined
+  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(() =>
+    parseDateValue(value)
   )
   // Use a fixed date for initial month to avoid hydration mismatch
   // Will be updated on mount if needed
   const [currentMonth, setCurrentMonth] = React.useState<Date>(() => {
-    if (value) {
-      const date = new Date(value)
-      return date
+    const initial = parseDateValue(value)
+    if (initial) {
+      return initial
     }
     // Use a fixed date instead of new Date() to avoid hydration mismatch
     // This ensures server and client render the same initial value
@@ -90,9 +101,13 @@ export function DatePicker({
   // 当外部 value 变化时更新内部状态
   React.useEffect(() => {
     if (value) {
-      const date = new Date(value)
-      setSelectedDate(date)
-      setCurrentMonth(date)
+      const date = parseDateValue(value)
+      if (date) {
+        setSelectedDate(date)
+        setCurrentMonth(date)
+      }
+    } else {
+      setSelectedDate(undefined)
     }
   }, [value])
   
@@ -189,10 +204,13 @@ export function DatePicker({
     setOpen(false)
   }
   
-  // 显示文本
-  const displayText = value 
-    ? format(selectedDate!, "yyyy/MM/dd") 
-    : placeholder
+  // 显示文本（同步兼容外部 value 先更新、selectedDate 尚未在 effect 同步的那一帧）
+  const effectiveDate =
+    selectedDate && !Number.isNaN(selectedDate.getTime())
+      ? selectedDate
+      : parseDateValue(value)
+  const displayText =
+    value && effectiveDate ? format(effectiveDate, "yyyy/MM/dd") : placeholder
 
   // 处理弹窗打开/关闭
   const handleOpenChange = (isOpen: boolean) => {

@@ -20,6 +20,12 @@ import {
   getTimezoneOffsetLabel,
   isIanaTimeZone,
 } from '@/lib/timezone';
+import {
+  HOME_INLINE_SNAPSHOT_KEY,
+  saveExplicitPostPayReturnUrl,
+} from '@/components/payment/post-pay-guide';
+
+const HOME_SNAPSHOT_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 const InlineMapResult = dynamic(
   () => import('@/components/astrocartography-map/inline-map-result'),
@@ -288,11 +294,43 @@ export default function MiniaturaAIGenerator() {
       if (!isTimezoneManual) {
         setTimezone(calculatedTimezone);
       }
-      setInlineChartData({ birthDate, birthTime, birthLocation, timezone: calculatedTimezone });
+      const nextChartData = {
+        birthDate,
+        birthTime,
+        birthLocation,
+        timezone: calculatedTimezone,
+      };
+      const nextPlanetLines = result.data.planetLines || [];
+      setInlineChartData(nextChartData);
       setInlineBirthData(result.data.birthData);
-      setInlinePlanetLines(result.data.planetLines || []);
+      setInlinePlanetLines(nextPlanetLines);
       shouldScrollToResultRef.current = true;
       homeInlineMapEvents.generated();
+
+      // Persist inline chart state + exact /chart?... post-pay return URL
+      // so returning after Stripe/PayPal checkout or navigating back from /pricing never shows an empty form
+      try {
+        window.localStorage.setItem(
+          HOME_INLINE_SNAPSHOT_KEY,
+          JSON.stringify({
+            birthDate,
+            birthTime,
+            birthLocation,
+            timezone: calculatedTimezone,
+            isTimezoneManual,
+            useCoordinates,
+            selectedLocationCoords: resolvedCoordinates || null,
+            inlineChartData: nextChartData,
+            inlineBirthData: result.data.birthData,
+            inlinePlanetLines: nextPlanetLines,
+            inlineChartPath: chartPath,
+            ts: Date.now(),
+          })
+        );
+      } catch {
+        // Ignore storage quota / private mode errors
+      }
+      saveExplicitPostPayReturnUrl(`${chartPath}&openChat=1`);
     } catch (error) {
       console.error('Failed to generate inline astrocartography map:', error);
       homeInlineMapEvents.generationFailed();
@@ -336,6 +374,66 @@ export default function MiniaturaAIGenerator() {
 
     return () => window.clearTimeout(scrollTimer);
   }, [inlineBirthData, inlineChartData, inlineChartPath]);
+
+  // Restore previously generated inline chart snapshot so returning from /pricing or refresh doesn't wipe user's map
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(HOME_INLINE_SNAPSHOT_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (
+        !saved ||
+        typeof saved.ts !== 'number' ||
+        Date.now() - saved.ts > HOME_SNAPSHOT_TTL_MS ||
+        !saved.birthDate ||
+        !saved.birthTime ||
+        !saved.birthLocation ||
+        !saved.inlineBirthData ||
+        !saved.inlineChartData
+      ) {
+        return;
+      }
+      setBirthDate(saved.birthDate);
+      setBirthTime(saved.birthTime);
+      setBirthLocation(saved.birthLocation);
+      if (saved.timezone && isIanaTimeZone(saved.timezone)) {
+        setTimezone(saved.timezone);
+      }
+      if (typeof saved.isTimezoneManual === 'boolean') {
+        setIsTimezoneManual(saved.isTimezoneManual);
+      }
+      if (typeof saved.useCoordinates === 'boolean') {
+        setUseCoordinates(saved.useCoordinates);
+      }
+      if (saved.selectedLocationCoords) {
+        setSelectedLocationCoords(saved.selectedLocationCoords);
+      }
+      const restoredChartParams = new URLSearchParams({
+        birthDate: saved.birthDate,
+        birthTime: saved.birthTime,
+        birthLocation: saved.birthLocation,
+        timezone: saved.timezone || 'UTC',
+        useCoordinates: Boolean(saved.useCoordinates).toString(),
+        ...(saved.selectedLocationCoords && {
+          latitude: String(saved.selectedLocationCoords.latitude),
+          longitude: String(saved.selectedLocationCoords.longitude),
+        }),
+      });
+      const localizedChartPath =
+        locale === 'en'
+          ? `/chart?${restoredChartParams.toString()}`
+          : `/${locale}/chart?${restoredChartParams.toString()}`;
+      setInlineChartData(saved.inlineChartData);
+      setInlineBirthData(saved.inlineBirthData);
+      setInlinePlanetLines(Array.isArray(saved.inlinePlanetLines) ? saved.inlinePlanetLines : []);
+      setInlineChartPath(localizedChartPath);
+      if (window.location.hash === '#generator') {
+        shouldScrollToResultRef.current = true;
+      }
+    } catch {
+      // Ignore invalid cached data
+    }
+  }, [locale]);
 
   // 接近视口再检查额度，减少首屏主线程与网络竞争（不影响功能）
   useEffect(() => {

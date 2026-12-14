@@ -4,7 +4,8 @@ import { getUserEmail, getUserUuid } from "@/services/user";
 import { TableColumn } from "@/types/blocks/table";
 import TableSlot from "@/components/console/slots/table";
 import { Table as TableSlotType } from "@/types/slots/table";
-import { getTranslations } from "next-intl/server";
+import PostPayGuide from "@/components/payment/post-pay-guide";
+import { getLocale, getTranslations } from "next-intl/server";
 import moment from "moment";
 import { redirect } from "next/navigation";
 
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function () {
   const t = await getTranslations();
+  const locale = await getLocale();
 
   const user_uuid = await getUserUuid();
   const user_email = await getUserEmail();
@@ -105,5 +107,13 @@ export default async function () {
     empty_message: t("my_orders.no_orders"),
   };
 
-  return <TableSlot {...table} />;
+  return (
+    <div>
+      <PostPayGuide
+        locale={locale}
+        hasPaidOrders={Boolean(orders && orders.length > 0)}
+      />
+      <TableSlot {...table} />
+    </div>
+  );
 }

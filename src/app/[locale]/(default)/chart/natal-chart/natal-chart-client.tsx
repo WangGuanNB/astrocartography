@@ -266,6 +266,34 @@ export default function NatalChartClient({ tool }: { tool: ToolLabels }) {
   const [pricingData, setPricingData] = useState<PricingType | null>(null);
 
   useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("astrocarto_natal_chart_snapshot_v1");
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (
+        !saved ||
+        typeof saved.ts !== "number" ||
+        Date.now() - saved.ts > 2 * 60 * 60 * 1000 ||
+        !saved.birthDate ||
+        !saved.birthTime ||
+        !saved.birthLocation ||
+        !saved.result
+      ) {
+        return;
+      }
+      setBirthDate(saved.birthDate);
+      setBirthTime(saved.birthTime);
+      setBirthLocation(saved.birthLocation);
+      if (typeof saved.timezone === "string" && saved.timezone) setTimezone(saved.timezone);
+      if (typeof saved.useCoordinates === "boolean") setUseCoordinates(saved.useCoordinates);
+      if (saved.selectedLocationCoords) setSelectedLocationCoords(saved.selectedLocationCoords);
+      setResult(saved.result);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
     if (!result) return;
     if (typeof window === "undefined") return;
     const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -387,6 +415,23 @@ export default function NatalChartClient({ tool }: { tool: ToolLabels }) {
         return;
       }
       setResult(json.data);
+      try {
+        window.localStorage.setItem(
+          "astrocarto_natal_chart_snapshot_v1",
+          JSON.stringify({
+            birthDate,
+            birthTime,
+            birthLocation,
+            timezone,
+            useCoordinates,
+            selectedLocationCoords,
+            result: json.data,
+            ts: Date.now(),
+          })
+        );
+      } catch {
+        // Ignore storage errors
+      }
     } catch {
       setError(tool.errors.generic);
     } finally {

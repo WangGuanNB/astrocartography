@@ -133,7 +133,7 @@ export function LocationAutocomplete({
         .sort((a: LocationResult, b: LocationResult) => b.importance - a.importance);
       
       setSuggestions(results);
-      if (results.length > 0) {
+      if (results.length > 0 && document.activeElement === inputRef.current) {
         setShowSuggestions(true);
         setSelectedIndex(-1);
       } else {
@@ -147,10 +147,14 @@ export function LocationAutocomplete({
     }
   }, [getAcceptLanguage]);
 
-  // 防抖搜索
+  // 防抖搜索（仅在输入框处于聚焦编辑状态时触发，避免程序回填地址时弹出候选列表）
   useEffect(() => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
+    }
+
+    if (typeof document !== 'undefined' && document.activeElement !== inputRef.current) {
+      return;
     }
 
     debounceTimerRef.current = setTimeout(() => {

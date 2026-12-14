@@ -344,7 +344,7 @@ export default function ChartContent() {
     }
   };
 
-  // 地图加载完成后，根据用户状态延迟自动弹出 Ask AI
+  // 地图加载完成后，根据用户状态延迟自动弹出 Ask AI（支付后带 openChat=1 返回时立即打开）
   useEffect(() => {
     if (
       !isLoading &&
@@ -354,6 +354,14 @@ export default function ChartContent() {
       !chatOpen &&
       !hasAutoPopped
     ) {
+      const forceOpenChat = searchParams.get('openChat') === '1';
+      if (forceOpenChat) {
+        setChatOpen(true);
+        setHasAutoPopped(true);
+        askAIEvents.dialogOpened('auto');
+        return;
+      }
+
       try {
         if (localStorage.getItem(AUTO_POPUP_DISMISSED_KEY) === 'true') {
           return;
