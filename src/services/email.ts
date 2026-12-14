@@ -75,11 +75,12 @@ export async function sendOrderConfirmationEmail({
     const productName = order.product_name || "Premium Access";
     
     let accessInfo = "";
-    if (order.valid_months === 0) {
-      // 2-week pass
-      accessInfo = "Your 2-week access pass is now active. You have unlimited AI chat access for 14 days.";
-    } else if (order.interval === "month") {
-      accessInfo = `Your monthly subscription is now active. You have unlimited AI chat access for ${order.valid_months} month(s).`;
+    if (order.interval === "month" || order.interval === "year") {
+      const cycleLabel = order.interval === "year" ? "annual" : "monthly";
+      accessInfo = `Your ${cycleLabel} subscription is now active${order.credits > 0 ? ` with +${order.credits} credits added to your account` : ""}.`;
+    } else if (order.credits && order.credits > 0) {
+      const expiryNote = order.valid_months === 0 ? " (valid forever — credits never expire)" : "";
+      accessInfo = `+${order.credits} credits have been added to your account${expiryNote}. Credits are used directly inside our map and calculators to unlock AI city readings and deep reports.`;
     } else {
       accessInfo = "Your premium access is now active.";
     }
@@ -113,6 +114,12 @@ export async function sendOrderConfirmationEmail({
         <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;"><strong>Amount:</strong></td>
         <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right;">${currency} ${amount}</td>
       </tr>
+      ${order.credits > 0 ? `
+      <tr>
+        <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;"><strong>Credits Added:</strong></td>
+        <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right; color: #15803d; font-weight: bold;">+${order.credits}</td>
+      </tr>
+      ` : ''}
       <tr>
         <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;"><strong>Payment Date:</strong></td>
         <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right;">${new Date(order.paid_at || order.created_at || Date.now()).toLocaleDateString()}</td>
@@ -127,10 +134,18 @@ export async function sendOrderConfirmationEmail({
   </div>
 
   <div style="background-color: #edf2f7; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-    <h2 style="color: #2d3748; margin-top: 0;">What's Next?</h2>
+    <h2 style="color: #2d3748; margin-top: 0;">How to View Your Results</h2>
     <p>${accessInfo}</p>
+    <p style="font-size: 14px; color: #4a5568;">Simply sign in with this email, open the map or calculator you were using, enter your birth details, and click <strong>Ask AI</strong> or <strong>Unlock Deep Report</strong> to view your full reading on screen.</p>
     <p style="margin-top: 15px;">
-      <a href="${webUrl}" style="background-color: #4a5568; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">Start Using Premium Features</a>
+      <a href="${webUrl}/#generator" style="background-color: #6d28d9; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold;">Open Astrocartography Map</a>
+    </p>
+    <p style="margin-top: 12px; font-size: 13px; color: #4a5568;">
+      Or jump directly to:
+      <a href="${webUrl}/rising-sign-calculator" style="color: #6d28d9;">Rising Sign Report</a> &middot;
+      <a href="${webUrl}/chart/natal-chart" style="color: #6d28d9;">Natal Chart Report</a> &middot;
+      <a href="${webUrl}/synastry-chart-calculator" style="color: #6d28d9;">Synastry Report</a> &middot;
+      <a href="${webUrl}/my-orders" style="color: #6d28d9;">My Orders</a>
     </p>
   </div>
 

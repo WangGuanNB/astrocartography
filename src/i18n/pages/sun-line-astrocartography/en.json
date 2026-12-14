@@ -218,6 +218,13 @@
         "url": "/relocation-chart-calculator",
         "target": "_self",
         "variant": "outline"
+      },
+      {
+        "title": "Where to Live Guide",
+        "icon": "RiCompass3Line",
+        "url": "/astrocartography-where-to-live",
+        "target": "_self",
+        "variant": "outline"
       }
     ]
   }
