@@ -1074,6 +1074,14 @@ export default function AstroChat({
         requestTypeRef.current = pending.requestType;
         setPendingRequestType(pending.requestType);
         askAIEvents.questionSent(userMessageCount + 1, false, 'logged_in');
+        // If the user logged in inline (without page reload), remove the failed 401 duplicate user bubble first
+        setMessages((prev) => {
+          const last = prev[prev.length - 1];
+          if (last && last.role === 'user' && last.content.trim() === pending.question) {
+            return prev.slice(0, -1);
+          }
+          return prev;
+        });
         await append({
           role: 'user',
           content: pending.question,
@@ -1091,6 +1099,7 @@ export default function AstroChat({
     creditCost,
     fetchUserCredits,
     userMessageCount,
+    setMessages,
     append,
   ]);
 
