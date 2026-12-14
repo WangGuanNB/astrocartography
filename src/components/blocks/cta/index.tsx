@@ -20,7 +20,7 @@ export default function CTA({ section }: { section: SectionType }) {
               {section.description}
             </p>
             {section.buttons && (
-              <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+              <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row sm:flex-wrap">
                 {section.buttons.map((item, idx) => (
                   <Button key={idx} variant={item.variant || "default"} asChild>
                     <Link
