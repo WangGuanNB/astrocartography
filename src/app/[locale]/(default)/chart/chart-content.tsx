@@ -25,6 +25,7 @@ import {
   paymentEvents,
   researchFunnelEvents,
 } from '@/lib/analytics';
+import { hasPendingAiQuestion } from '@/lib/pending-ai-question';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { AstrocartographyMapHandle } from '@/components/astrocartography-map';
 import type { MapCity } from '@/components/astrocartography-map/city-tools';
@@ -354,7 +355,9 @@ export default function ChartContent() {
       !chatOpen &&
       !hasAutoPopped
     ) {
-      const forceOpenChat = searchParams.get('openChat') === '1';
+      const forceOpenChat =
+        searchParams.get('openChat') === '1' ||
+        (Boolean(user) && hasPendingAiQuestion());
       if (forceOpenChat) {
         setChatOpen(true);
         setHasAutoPopped(true);

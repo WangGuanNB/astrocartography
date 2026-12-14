@@ -20,6 +20,7 @@ import {
   homeInlineMapEvents,
   researchFunnelEvents,
 } from "@/lib/analytics";
+import { hasPendingAiQuestion } from "@/lib/pending-ai-question";
 
 const AstrocartographyMap = dynamic(
   () => import("@/components/astrocartography-map"),
@@ -80,6 +81,13 @@ export default function InlineMapResult({
   useEffect(() => {
     researchFunnelEvents.entryViewed("home_inline_map");
   }, []);
+
+  // Resume AstroChat automatically if the user just finished signing in after asking a question
+  useEffect(() => {
+    if (user && !chatOpen && hasPendingAiQuestion()) {
+      setChatOpen(true);
+    }
+  }, [user, chatOpen]);
 
   const openAskAI = () => {
     setAskOtherPrefillText(null);

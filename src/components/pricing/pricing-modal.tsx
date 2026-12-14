@@ -62,34 +62,32 @@ export default function PricingModal({
     );
   }
 
-  // 移动端：全屏 Drawer，把高度留给套餐卡片
+  // 移动端：全屏 Drawer，紧凑首屏把高度留给套餐卡片与购买按钮
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
         className="!mt-0 !h-[100dvh] !max-h-[100dvh] rounded-none border-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 flex flex-col"
       >
-        <DrawerHeader className="relative shrink-0 text-left gap-1 px-4 pr-12 pt-1 pb-2">
+        <DrawerHeader className="relative shrink-0 text-left gap-0.5 px-4 pr-12 pt-2 pb-1.5 border-b border-border/40">
           <DrawerClose asChild>
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="absolute right-2 top-0 h-10 w-10 rounded-full"
+              className="absolute right-2 top-1 h-9 w-9 rounded-full"
               aria-label="Close"
             >
               <X className="h-5 w-5" />
             </Button>
           </DrawerClose>
-          <DrawerTitle className="text-lg font-bold leading-tight">
+          <DrawerTitle className="text-base font-bold leading-tight">
             {pricing.title || t('payment.modal.title')}
           </DrawerTitle>
-          {pricing.description && (
-            <DrawerDescription className="text-xs leading-snug line-clamp-2">
-              {pricing.description}
-            </DrawerDescription>
-          )}
+          <DrawerDescription className="text-[11px] leading-snug text-muted-foreground">
+            One-time payment · Credits never expire · Instant unlock
+          </DrawerDescription>
         </DrawerHeader>
-        <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex-1 min-h-0 overflow-y-auto px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <Pricing
             pricing={pricing}
             isInModal={true}

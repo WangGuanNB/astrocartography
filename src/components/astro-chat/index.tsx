@@ -16,6 +16,10 @@ import { useParams } from 'next/navigation';
 import PricingModal from '@/components/pricing/pricing-modal';
 import { Pricing as PricingType } from '@/types/blocks/pricing';
 import { askAIEvents, authEvents, paymentEvents } from '@/lib/analytics';
+import {
+  consumePendingAiQuestion,
+  savePendingAiQuestion,
+} from '@/lib/pending-ai-question';
 import { toast } from 'sonner';
 import { type SynastryPayloadForAI } from '@/lib/astro-format';
 import { resolveChatLanguage } from '@/lib/chat-language';
@@ -75,6 +79,10 @@ export default function AstroChat({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const submissionInFlightRef = useRef(false);
+  const lastAttemptedQuestionRef = useRef<{
+    question: string;
+    requestType: 'standard' | 'city_comparison_report';
+  } | null>(null);
   const lastAutoSentKeyRef = useRef<number>(0);
   const lastAskOtherKeyRef = useRef<number>(0);
   const [showSuggestions, setShowSuggestions] = useState(true);
@@ -105,6 +113,12 @@ export default function AstroChat({
   // 获取当前语言，如果没有locale参数则说明是默认语言（英文）
   const locale = (params.locale as string) || 'en';
   const requestLogin = useCallback(() => {
+    if (lastAttemptedQuestionRef.current?.question) {
+      savePendingAiQuestion(
+        lastAttemptedQuestionRef.current.question,
+        lastAttemptedQuestionRef.current.requestType
+      );
+    }
     authEvents.gateShown('ai_chat');
     onRequireLogin?.();
   }, [onRequireLogin]);
@@ -892,6 +906,13 @@ export default function AstroChat({
     submissionInFlightRef.current = true;
     
     // 检查是否可以提问
+    const trimmedInput = input.trim();
+    if (trimmedInput) {
+      lastAttemptedQuestionRef.current = {
+        question: trimmedInput,
+        requestType: pendingRequestType,
+      };
+    }
     if (!canAskQuestion) {
       submissionInFlightRef.current = false;
       // 需要登录才能继续提问
@@ -952,6 +973,13 @@ export default function AstroChat({
     submissionInFlightRef.current = true;
 
     // 检查是否可以提问
+    const trimmedQuestion = question.trim();
+    if (trimmedQuestion) {
+      lastAttemptedQuestionRef.current = {
+        question: trimmedQuestion,
+        requestType: 'standard',
+      };
+    }
     if (!canAskQuestion) {
       submissionInFlightRef.current = false;
       // 需要登录才能继续提问
@@ -1012,6 +1040,59 @@ export default function AstroChat({
     lastAutoSentKeyRef.current = autoSendQuestionKey;
     handleSuggestedQuestionClick(autoSendQuestion);
   }, [open, autoSendQuestion, autoSendQuestionKey, handleSuggestedQuestionClick]);
+
+  // 登录完成后自动接续发送登录前被 401 拦下的问题，避免用户登录后面对空白聊天框流失
+  useEffect(() => {
+    if (!open || !user || isLoading || submissionInFlightRef.current) {
+      return;
+    }
+    if (messages.some((m) => m.role === 'assistant')) {
+      return;
+    }
+    const pending = consumePendingAiQuestion();
+    if (!pending) return;
+
+    submissionInFlightRef.current = true;
+    setShowSuggestions(false);
+    const resumeCost =
+      pending.requestType === 'city_comparison_report'
+        ? CITY_COMPARISON_REPORT_CREDIT_COST
+        : creditCost;
+
+    void (async () => {
+      try {
+        let currentCredits = userCredits;
+        if (currentCredits === null) {
+          currentCredits = await fetchUserCredits();
+        }
+        if (currentCredits !== null && currentCredits < resumeCost) {
+          submissionInFlightRef.current = false;
+          setShowInsufficientCreditsDialog(true);
+          askAIEvents.insufficientCredits(currentCredits, resumeCost);
+          return;
+        }
+        requestTypeRef.current = pending.requestType;
+        setPendingRequestType(pending.requestType);
+        askAIEvents.questionSent(userMessageCount + 1, false, 'logged_in');
+        await append({
+          role: 'user',
+          content: pending.question,
+        });
+      } catch {
+        submissionInFlightRef.current = false;
+      }
+    })();
+  }, [
+    open,
+    user,
+    isLoading,
+    messages,
+    userCredits,
+    creditCost,
+    fetchUserCredits,
+    userMessageCount,
+    append,
+  ]);
 
   // Ask Other：在对话打开时、且 key 发生变化时覆盖输入框，不自动发送
   useEffect(() => {

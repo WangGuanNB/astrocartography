@@ -31,6 +31,7 @@ function PricingPlanCard({
   onSwitchGroup,
   showSubscriptionLink,
   isPreferred,
+  isInModal = false,
 }: {
   item: PricingItem;
   isLoading: boolean;
@@ -39,6 +40,7 @@ function PricingPlanCard({
   onSwitchGroup?: (groupName: string) => void;
   showSubscriptionLink?: boolean;
   isPreferred?: boolean;
+  isInModal?: boolean;
 }) {
   usePricingItemTracking(item);
   const isSubscriptionPlan = item.group === "subscription";
@@ -47,12 +49,18 @@ function PricingPlanCard({
   const isHighlighted = isSubscriptionPlan
     ? Boolean(item.is_featured || isPreferred)
     : Boolean(item.is_featured);
+  const estimatedReadings =
+    !isSubscriptionPlan && item.credits && item.credits >= 10
+      ? Math.floor(item.credits / 10)
+      : null;
 
   return (
     <div
       data-product-id={item.product_id}
       data-preferred-plan={isPreferred ? "true" : undefined}
-      className={`relative h-full overflow-hidden rounded-xl p-4 md:p-5 transition-all ${
+      className={`relative h-full overflow-hidden rounded-xl ${
+        isInModal ? "p-3.5 md:p-5" : "p-4 md:p-5"
+      } transition-all ${
         isSubscriptionPlan
           ? isHighlighted
             ? "border border-violet-400/60 bg-gradient-to-b from-violet-500/[0.14] via-card to-card text-card-foreground shadow-[0_20px_60px_-32px_rgba(168,85,247,0.8)] ring-1 ring-violet-400/20"
@@ -65,16 +73,16 @@ function PricingPlanCard({
       {isSubscriptionPlan && isHighlighted ? (
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-300 via-fuchsia-400 to-violet-500" />
       ) : null}
-      <div className="flex h-full flex-col justify-between gap-3 md:gap-4">
+      <div className={`flex h-full flex-col justify-between ${isInModal ? "gap-2.5 md:gap-4" : "gap-3 md:gap-4"}`}>
         <div>
           {item.eyebrow && (
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-violet-500 dark:text-violet-300">
+            <p className={`${isInModal ? "hidden md:block " : ""}mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-violet-500 dark:text-violet-300`}>
               {item.eyebrow}
             </p>
           )}
-          <div className="flex items-center gap-2 mb-2 md:mb-3">
+          <div className={`flex items-center gap-2 ${isInModal ? "mb-1.5 md:mb-3" : "mb-2 md:mb-3"}`}>
             {item.title && (
-              <h3 className="text-lg md:text-xl font-semibold">{item.title}</h3>
+              <h3 className={`${isInModal ? "text-base md:text-xl" : "text-lg md:text-xl"} font-semibold`}>{item.title}</h3>
             )}
             <div className="flex-1"></div>
             {item.label && (
@@ -83,27 +91,32 @@ function PricingPlanCard({
                 className={
                   isSubscriptionPlan
                     ? "border-violet-400/50 bg-violet-500/15 px-1.5 text-violet-700 dark:text-violet-200 text-xs"
-                    : "border-primary bg-primary px-1 md:px-1.5 text-primary-foreground text-xs"
+                    : "border-primary bg-primary px-1.5 text-primary-foreground text-[11px] md:text-xs"
                 }
               >
                 {item.label}
               </Badge>
             )}
           </div>
-          <div className="flex items-end gap-2 mb-2 md:mb-3">
+          <div className={`flex items-baseline gap-2 ${isInModal ? "mb-1.5 md:mb-3" : "mb-2 md:mb-3"}`}>
             {item.original_price && (
-              <span className="text-lg md:text-xl text-muted-foreground font-semibold line-through">
+              <span className={`${isInModal ? "text-base md:text-xl" : "text-lg md:text-xl"} text-muted-foreground font-semibold line-through`}>
                 {item.original_price}
               </span>
             )}
             {item.price && (
-              <span className="text-3xl md:text-5xl font-semibold">
+              <span className={`${isInModal ? "text-2xl md:text-5xl" : "text-3xl md:text-5xl"} font-semibold`}>
                 {item.price}
               </span>
             )}
             {item.unit && (
               <span className="block text-sm md:text-base font-semibold">
                 {item.unit}
+              </span>
+            )}
+            {isInModal && estimatedReadings && (
+              <span className="ml-auto rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary md:hidden">
+                ~{estimatedReadings} AI readings
               </span>
             )}
           </div>
@@ -113,19 +126,22 @@ function PricingPlanCard({
             </p>
           )}
           {item.description && (
-            <p className="text-sm md:text-base text-muted-foreground mb-2 md:mb-0">
+            <p className={`${isInModal ? "hidden md:block " : ""}text-sm md:text-base text-muted-foreground mb-2 md:mb-0`}>
               {item.description}
             </p>
           )}
           {item.features_title && (
-            <p className="mb-2 md:mb-2 mt-3 md:mt-4 font-semibold text-sm md:text-base">
+            <p className={`${isInModal ? "hidden md:block " : ""}mb-2 md:mb-2 mt-3 md:mt-4 font-semibold text-sm md:text-base`}>
               {item.features_title}
             </p>
           )}
           {item.features && (
-            <ul className="flex flex-col gap-1.5 md:gap-2">
+            <ul className={`flex flex-col ${isInModal ? "gap-1 md:gap-2" : "gap-1.5 md:gap-2"}`}>
               {item.features.map((feature, fi) => (
-                <li className="flex gap-2 text-[13px] leading-snug md:text-base" key={`feature-${fi}`}>
+                <li
+                  className={`${isInModal && fi >= 3 ? "hidden md:flex " : "flex "}gap-2 text-[12px] leading-snug md:text-base`}
+                  key={`feature-${fi}`}
+                >
                   <Check
                     className={`mt-0.5 md:mt-1 size-3 md:size-4 shrink-0 ${
                       isSubscriptionPlan
@@ -139,7 +155,7 @@ function PricingPlanCard({
             </ul>
           )}
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5 md:gap-2">
           {item.button && item.amount > 0 && (
             <Button
               className={`w-full flex items-center justify-center gap-2 font-semibold text-sm md:text-base h-10 md:h-11 ${
@@ -173,7 +189,7 @@ function PricingPlanCard({
             </Button>
           )}
           {item.tip && (
-            <p className="text-muted-foreground text-xs md:text-sm mt-1 md:mt-2">
+            <p className={`${isInModal ? "hidden md:block " : ""}text-muted-foreground text-xs md:text-sm mt-1 md:mt-2`}>
               {item.tip}
             </p>
           )}
@@ -222,15 +238,38 @@ export default function Pricing({
   } = usePayment();
 
   const tabsId = useId();
-  const groupNamesKey =
-    pricing.groups?.map((g) => g.name).filter(Boolean).join("|") ?? "";
+  const isSubscriptionEnabled =
+    process.env.NEXT_PUBLIC_SUBSCRIPTION_ENABLED === "true";
 
-  const [group, setGroup] = useState(
-    pricing.items?.find((item) => item.product_id === preferredProductId)?.group ??
-      pricing.groups?.[0]?.name ??
-      pricing.items?.[0]?.group ??
-      ""
+  const availableGroups = useMemo(
+    () =>
+      (pricing.groups || []).filter(
+        (g) => isSubscriptionEnabled || g.name !== "subscription"
+      ),
+    [pricing.groups, isSubscriptionEnabled]
   );
+
+  const groupNamesKey =
+    availableGroups.map((g) => g.name).filter(Boolean).join("|") ?? "";
+
+  const [group, setGroup] = useState(() => {
+    const preferredGroup = pricing.items?.find(
+      (item) => item.product_id === preferredProductId
+    )?.group;
+    if (
+      preferredGroup &&
+      (isSubscriptionEnabled || preferredGroup !== "subscription")
+    ) {
+      return preferredGroup;
+    }
+    return (
+      availableGroups[0]?.name ??
+      pricing.items?.find(
+        (item) => isSubscriptionEnabled || item.group !== "subscription"
+      )?.group ??
+      ""
+    );
+  });
 
   // Only resync when available tabs change and current selection is invalid.
   // Do NOT reset to groups[0] on every new array reference — that blocks
@@ -249,12 +288,15 @@ export default function Pricing({
     const preferredGroup = pricing.items?.find(
       (item) => item.product_id === preferredProductId
     )?.group;
-    if (preferredGroup) {
+    if (
+      preferredGroup &&
+      (isSubscriptionEnabled || preferredGroup !== "subscription")
+    ) {
       setGroup(preferredGroup);
     }
-  }, [preferredProductId, pricing.items]);
+  }, [preferredProductId, pricing.items, isSubscriptionEnabled]);
 
-  const activeGroup = pricing.groups?.find((g) => g.name === group);
+  const activeGroup = availableGroups.find((g) => g.name === group);
 
   const sortedItems = useMemo(() => {
     if (!pricing.items) return [];
@@ -274,21 +316,23 @@ export default function Pricing({
   const visibleItems = useMemo(
     () =>
       sortedItems.filter((item) => {
+        if (!isSubscriptionEnabled && item.group === "subscription") return false;
         if (item.group && item.group !== group) return false;
         // Paywall users already used the free trial; keep the free card off the modal.
         if (isInModal && (!item.amount || item.amount <= 0)) return false;
         return true;
       }),
-    [sortedItems, group, isInModal]
+    [sortedItems, group, isInModal, isSubscriptionEnabled]
   );
 
   const showSubscriptionLink = useMemo(
     () =>
       Boolean(
-        pricing.groups?.some((g) => g.name === "subscription") &&
+        isSubscriptionEnabled &&
+          availableGroups.some((g) => g.name === "subscription") &&
           pricing.items?.some((i) => i.group === "subscription")
       ),
-    [pricing.groups, pricing.items]
+    [isSubscriptionEnabled, availableGroups, pricing.items]
   );
 
   // Mobile-first grid: 1 col on small screens, 2 cols on tablet, 3 cols on desktop
@@ -359,7 +403,7 @@ export default function Pricing({
           </div>
         )}
         <div className="w-full flex flex-col items-center gap-2">
-          {pricing.groups && pricing.groups.length > 0 && (
+          {availableGroups.length > 1 && (
             <div
               className={`flex h-10 md:h-12 items-center rounded-md bg-muted p-1 text-base md:text-lg ${
                 isInModal ? "mb-2 md:mb-4" : "mb-4 md:mb-6"
@@ -372,7 +416,7 @@ export default function Pricing({
                   if (value) setGroup(value);
                 }}
               >
-                {pricing.groups.map((item) => {
+                {availableGroups.map((item) => {
                   const name = item.name || "";
                   const radioId = `${tabsId}-${name}`;
                   const selected = group === name;
@@ -468,14 +512,16 @@ export default function Pricing({
           ) : activeGroup?.description ? (
             <p
               className={`text-muted-foreground text-center max-w-xl mb-2 ${
-                isInModal ? "text-xs md:text-sm" : "text-sm"
+                isInModal ? "hidden md:block text-sm" : "text-sm"
               }`}
             >
               {activeGroup.description}
             </p>
           ) : null}
           <div
-            className={`w-full mt-0 grid items-stretch gap-3 md:gap-4 ${gridColsClass}`}
+            className={`w-full mt-0 grid items-stretch ${
+              isInModal ? "gap-2.5 md:gap-4" : "gap-3 md:gap-4"
+            } ${gridColsClass}`}
           >
             {visibleItems.map((item) => (
               <PricingPlanCard
@@ -487,6 +533,7 @@ export default function Pricing({
                 onSwitchGroup={setGroup}
                 showSubscriptionLink={showSubscriptionLink}
                 isPreferred={item.product_id === preferredProductId}
+                isInModal={isInModal}
               />
             ))}
           </div>
