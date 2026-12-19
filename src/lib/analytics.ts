@@ -4,7 +4,7 @@
  * 使用 Next.js 的 @next/third-parties/google 包，通过 gtag 发送事件
  */
 
-// 扩展 Window 接口，添加 gtag 类型
+// 扩展 Window 接口，添加 gtag 和 pvuv 类型
 declare global {
   interface Window {
     gtag?: (
@@ -14,6 +14,79 @@ declare global {
         [key: string]: any;
       }
     ) => void;
+    pvuv?: (
+      command: 'event' | 'identify' | 'set' | 'consent' | '404',
+      name?: string,
+      props?: Record<string, string | number | boolean>
+    ) => void;
+  }
+}
+
+// 同步到 pvuv.ai 的核心转化漏斗事件（仅保留结构清晰、无 PII 的关键漏斗节点）
+const PVUV_FUNNEL_EVENTS = new Set([
+  'home_inline_map_generated',
+  'ai_dialog_opened',
+  'ai_question_sent',
+  'auth_gate_shown',
+  'login_started',
+  'sign_up',
+  'login',
+  'ai_response_received',
+  'ai_insufficient_credits',
+  'pricing_modal_opened',
+  'pricing_buy_clicked',
+  'payment_initiated',
+  'payment_failed',
+  'purchase',
+  'payment_success_viewed',
+  'rising_sign_report_unlock_clicked',
+  'natal_report_unlock_clicked',
+  'synastry_report_unlock_clicked',
+]);
+
+function mirrorToPvuv(
+  eventName: string,
+  eventParams?: Record<string, any>
+) {
+  if (typeof window === 'undefined' || process.env.NODE_ENV !== 'production') {
+    return;
+  }
+  if (!PVUV_FUNNEL_EVENTS.has(eventName) || typeof window.pvuv !== 'function') {
+    return;
+  }
+  try {
+    const safeProps: Record<string, string | number | boolean> = {};
+    if (eventParams) {
+      const allowedKeys = [
+        'plan_id',
+        'plan_name',
+        'price',
+        'trigger',
+        'source',
+        'provider',
+        'user_type',
+        'reason',
+        'entry',
+        'credits',
+      ];
+      for (const key of allowedKeys) {
+        const val = eventParams[key];
+        if (
+          typeof val === 'string' ||
+          typeof val === 'number' ||
+          typeof val === 'boolean'
+        ) {
+          safeProps[key] = val;
+        }
+      }
+    }
+    window.pvuv(
+      'event',
+      eventName,
+      Object.keys(safeProps).length > 0 ? safeProps : undefined
+    );
+  } catch {
+    // Never let analytics errors interfere with user flows
   }
 }
 
@@ -81,6 +154,9 @@ export function trackEvent(
     }
     return;
   }
+
+  // 生产环境：同步核心漏斗事件到 pvuv.ai（与 GA4 并行，互不阻塞）
+  mirrorToPvuv(eventName, eventParams);
 
   // 生产环境：等待 gtag 加载后发送
   waitForGtag()

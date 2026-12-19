@@ -10,6 +10,7 @@ import {
   getPostPayCopy,
   readSavedPostPayReturnUrl,
 } from "@/components/payment/post-pay-guide";
+import { trackEvent } from "@/lib/analytics";
 
 interface PaymentSuccessProps {
   orderNo: string;
@@ -39,6 +40,22 @@ export default function PaymentSuccess({
   useEffect(() => {
     setReturnUrl(readSavedPostPayReturnUrl());
   }, []);
+
+  useEffect(() => {
+    if (!orderNo) return;
+    try {
+      const dedupeKey = `pvuv_pay_success_${orderNo}`;
+      if (window.sessionStorage.getItem(dedupeKey)) return;
+      window.sessionStorage.setItem(dedupeKey, "1");
+      trackEvent("payment_success_viewed", {
+        plan_name: productName || "Paid Plan",
+        price: amount ? Number((amount / 100).toFixed(2)) : undefined,
+        credits: credits || undefined,
+      });
+    } catch {
+      // ignore storage errors
+    }
+  }, [orderNo, productName, amount, credits]);
 
   const copy = getPostPayCopy(locale);
   const localePrefix = locale && locale !== "en" ? `/${locale}` : "";
