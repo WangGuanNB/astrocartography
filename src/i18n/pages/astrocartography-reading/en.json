@@ -1,0 +1,309 @@
+{
+  "metadata": {
+    "title": "Astrocartography Reading Online: Personalized Map & Analysis",
+    "description": "Get a personalized astrocartography reading online. Plot your birth chart lines, compare cities for love, career, and home, and run AI map interpretation.",
+    "keywords": "astrocartography reading, astrocartography reading online, astrocartography chart reading, astrocartography readings, relocation chart reading, relocation astrology reading, best astrocartography reading, astrocartographer reading online, astrocartography map reading"
+  },
+  "heading": {
+    "title": "Online Astrocartography Reading: Personalized Map & City Analysis"
+  },
+  "generatorNote": "Enter your birth date, exact birth time, and birthplace below to calculate your personal planetary lines with astronomy-engine. Once your map loads, click any city or open Ask AI to run a tailored astrocartography reading for love, career, travel, or relocation.",
+  "intentAnchor": {
+    "text": "An astrocartography reading translates your birth chart's planetary lines into practical location insight—showing how specific cities activate your career, relationships, home life, and personal growth. Start your personalized map reading online below, or compare instant AI analysis against traditional 1-on-1 sessions."
+  },
+  "guideHero": {
+    "badge": "Personalized Map Reading",
+    "overviewTitle": "What Your Reading Covers",
+    "overviewEyebrow": "Reading overview",
+    "overviewItems": [
+      {
+        "label": "Four chart angles",
+        "value": "ASC (identity), DSC (love), MC (career), IC (home)"
+      },
+      {
+        "label": "Required inputs",
+        "value": "Birth date, exact birth time & birthplace"
+      },
+      {
+        "label": "Reading depth",
+        "value": "Planetary lines + city comparison + relocated houses"
+      },
+      {
+        "label": "Turnaround",
+        "value": "Instant interactive map & on-demand AI interpretation"
+      }
+    ],
+    "actions": [
+      {
+        "title": "Start Your Map Reading Now",
+        "url": "#generator",
+        "icon": "RiCompass3Line"
+      },
+      {
+        "title": "View Reading Plans",
+        "url": "/pricing",
+        "icon": "RiSparklingLine",
+        "variant": "secondary"
+      }
+    ]
+  },
+  "internalLinks": {
+    "items": [
+      {
+        "text": "Need to inspect a single city's shifted houses?",
+        "linkText": "Relocation Chart Calculator",
+        "url": "/relocation-chart-calculator"
+      },
+      {
+        "text": "Comparing cities for a long-term move?",
+        "linkText": "Where to Live Guide",
+        "url": "/astrocartography-where-to-live"
+      },
+      {
+        "text": "Searching for your most grounding IC lines?",
+        "linkText": "Home Line Astrology",
+        "url": "/home-line-astrocartography"
+      },
+      {
+        "text": "Planning a vacation or short workation?",
+        "linkText": "Astro Travel Guide",
+        "url": "/astro-travel"
+      }
+    ]
+  },
+  "methodTable": {
+    "title": "Compare Astrocartography Reading Options: Online AI vs. 1-on-1 Astrocartographer",
+    "description": "Not every decision requires a $250 consultation, and not every chart question is answered by a generic line blurb. Compare the four main ways people get an astrocartography reading online so you can pick the right depth.",
+    "columns": {
+      "method": "Reading Format",
+      "question": "Best For",
+      "output": "What You Actually Receive",
+      "offered": "Cost & Turnaround"
+    },
+    "rows": [
+      {
+        "method": "Online AI Map Reading (AstroCarto.org)",
+        "question": "Shortlisting cities, comparing 2–5 destinations & asking follow-up questions",
+        "output": "Interactive planetary line map calculated from your birth data plus AI-guided interpretation of specific cities, angles, and follow-up questions.",
+        "offered": "Free map + starter credit; one-time packs from $9.9 (instant, no booking wait)"
+      },
+      {
+        "method": "1-on-1 Human Astrocartographer Session",
+        "question": "Major life transitions, nuanced natal aspect synthesis & live Q&A",
+        "output": "60–90 minute recorded video consultation with a practicing locational astrologer covering natal promise, transits, and relocation charts.",
+        "offered": "Typically $150–$400 per session; 1–6 week booking waitlist"
+      },
+      {
+        "method": "Self-Guided Map + Relocation Chart",
+        "question": "Astrology learners who enjoy reading placements and house cusps directly",
+        "output": "World planetary lines paired with single-city relocated Ascendant, Midheaven, and 12-house shifts for hands-on study.",
+        "offered": "Free to calculate on AstroCarto.org; takes 15–30 minutes of self-study"
+      },
+      {
+        "method": "Static Automated PDF Report",
+        "question": "Quick curiosity or gift reading without interactive city testing",
+        "output": "Pre-written paragraph snippets for major lines; usually cannot compare custom city pairs or answer personalized follow-up questions.",
+        "offered": "Typically $20–$60; delivered in minutes, limited interactivity"
+      }
+    ]
+  },
+  "userPaths": {
+    "name": "user-paths",
+    "label": "Choose how you want to read your chart",
+    "title": "Two ways to run an astrocartography reading on AstroCarto.org",
+    "description": "Whether you are exploring the whole world with an open mind or weighing two concrete job offers, match your reading workflow to the decision in front of you.",
+    "items": [
+      {
+        "title": "I want a full personalized reading of my planetary lines",
+        "description": "Generate your interactive map on this page, then open Ask AI to explore your strongest lines for love, career, creativity, or emotional peace—and compare shortlisted cities side by side with clear credit pricing.",
+        "icon": "RiEarthLine",
+        "buttons": [
+          {
+            "title": "Generate my map & read",
+            "url": "#generator",
+            "icon": "RiMapLine"
+          },
+          {
+            "title": "See credit plans ($9.9+)",
+            "url": "/pricing",
+            "icon": "RiSparklingLine",
+            "variant": "outline"
+          }
+        ]
+      },
+      {
+        "title": "I want a relocation chart reading for a specific city",
+        "description": "Already deciding between one or two cities? Run a single-city relocation chart to inspect how your Ascendant, Midheaven, and house placements shift when you move there—even if no major line cuts directly through downtown.",
+        "icon": "RiMapPinLine",
+        "buttons": [
+          {
+            "title": "Relocation chart calculator",
+            "url": "/relocation-chart-calculator",
+            "icon": "RiPieChartLine"
+          },
+          {
+            "title": "Explore all 40 planetary lines",
+            "url": "/astrocartography-lines",
+            "icon": "RiRouteLine",
+            "variant": "outline"
+          }
+        ]
+      }
+    ]
+  },
+  "introduce": {
+    "name": "introduce",
+    "title": "What a complete astrocartography reading actually analyzes",
+    "label": "Reading Framework",
+    "description": "Many beginners stop after spotting a single colored line on a world map. A genuinely useful astrocartography chart reading always layers four factors together so you understand why a city feels the way it does.",
+    "image": {
+      "src": "/imgs/features/planetary-lines-meaning-map.webp",
+      "alt": "Personalized astrocartography map reading showing planetary lines across regions"
+    },
+    "items": [
+      {
+        "title": "1. Planet + Angle (ASC, DSC, MC, or IC)",
+        "description": "The planet describes the theme—Venus for harmony and attraction, Jupiter for growth, Sun for visibility, Moon for belonging, Saturn for structure. The angle shows where that theme plays out: ASC (personal vibe), DSC (relationships), MC (career and reputation), or IC (home and private life).",
+        "image": {
+          "src": "/imgs/features/astrocartography-lines/astrocartography-lines-angles.webp",
+          "alt": "Four astrocartography angles ASC, DSC, MC, and IC explained"
+        }
+      },
+      {
+        "title": "2. Natal chart condition travels with you",
+        "description": "A planetary line amplifies what that planet already promises in your natal chart. If your natal Venus forms harmonious aspects, a Venus line often feels welcoming and creative; if Venus sits in a tight aspect with Saturn or Pluto, a thorough reading accounts for both the attraction and the depth.",
+        "image": {
+          "src": "/imgs/features/astrocartography-relocation-planning.webp",
+          "alt": "Combining natal chart context with astrocartography city reading"
+        }
+      },
+      {
+        "title": "3. Orb distance & relocated house shifts",
+        "description": "Planetary lines are strongest within 50–100 miles and remain noticeable out to roughly 200–300 miles (320–480 km). Even outside an exact line, checking your relocated house cusps reveals which planets move into your angular 1st, 4th, 7th, or 10th houses in that city.",
+        "image": {
+          "src": "/imgs/features/astrocartography-lines/astrocartography-lines-influence-distance.webp",
+          "alt": "Influence distance orb in an astrocartography reading"
+        }
+      }
+    ]
+  },
+  "feature": {
+    "name": "example",
+    "title": "Sample astrocartography reading: comparing Lisbon, Austin, and Tokyo",
+    "label": "Worked Reading Example",
+    "description": "Here is what a practical, non-fatalistic reading looks like when someone compares three real cities for career growth, dating, and long-term livability.",
+    "items": [
+      {
+        "title": "1. Clarify the primary goal first",
+        "description": "A city that accelerates career visibility (Sun MC or Jupiter MC) often feels different from a city built for quiet domestic rest (Moon IC or Venus IC). Start every reading by naming your top priority for the next 1–3 years.",
+        "icon": "RiCompass3Line"
+      },
+      {
+        "title": "2. Read each finalist's active lines",
+        "description": "In this sample chart, Austin sits 60 miles from a Jupiter MC line (career expansion, bold networking, ambitious pacing), Lisbon sits near a Venus DSC line (warm social flow, dating, creative partnerships), and Tokyo sits near a Moon IC line (deep inner focus, cozy routines, restorative solitude).",
+        "icon": "RiMapLine"
+      },
+      {
+        "title": "3. Cross-check with relocation houses & AI follow-ups",
+        "description": "Running a relocation chart for Austin and Lisbon confirms whether supportive planets also land in angular houses—then using Ask AI lets you compare specific trade-offs (e.g., \"career speed in Austin vs. relationship ease in Lisbon\") in plain language.",
+        "icon": "RiPieChartLine"
+      },
+      {
+        "title": "4. Pair symbolic insight with real-world checks",
+        "description": "Use your reading to narrow options and sharpen self-awareness, then weigh visa eligibility, cost of living, job market, climate, and community on the ground before booking a move.",
+        "icon": "RiShieldCheckLine"
+      }
+    ]
+  },
+  "usage": {
+    "name": "limits",
+    "title": "How to get the most accurate astrocartography reading",
+    "label": "Accuracy & Scope",
+    "description": "AstroCarto.org computes planetary positions and geographic lines with astronomy-engine and grounds AI interpretations strictly in the lines and cities on your chart.",
+    "items": [
+      {
+        "title": "Verify your exact birth time before reading",
+        "description": "Every four minutes of birth time shifts your planetary lines by roughly one degree of longitude (about 50–70 miles at mid-latitudes). Check your birth certificate or hospital record whenever possible before comparing nearby cities.",
+        "icon": "RiTimeLine"
+      },
+      {
+        "title": "No city is universally \"good\" or \"cursed\"",
+        "description": "Challenging lines like Saturn or Mars are not objectively bad—Saturn MC can reward disciplined career builders, while Jupiter lines can sometimes feel overextended without focus. A balanced reading highlights both opportunities and trade-offs.",
+        "icon": "RiStarLine"
+      },
+      {
+        "title": "Reflective astrology guidance, never a guarantee",
+        "description": "An astrocartography reading is a reflective tool for clarity and planning—not medical, legal, financial, or immigration advice, and never a promise of guaranteed love or income in any city.",
+        "icon": "RiShieldCheckLine"
+      }
+    ]
+  },
+  "faq": {
+    "name": "faq",
+    "label": "FAQ",
+    "title": "Frequently asked questions about astrocartography readings",
+    "description": "Clear answers on how online astrocartography readings work, accuracy requirements, and pricing.",
+    "items": [
+      {
+        "title": "What is an astrocartography reading?",
+        "description": "An astrocartography reading interprets the planetary lines projected onto a world map from your exact birth date, time, and birthplace. It explains how different cities emphasize themes such as career (MC), relationships (DSC), home and belonging (IC), and personal identity (ASC)."
+      },
+      {
+        "title": "How does an online AI astrocartography reading compare to a human astrocartographer?",
+        "description": "An online AI reading on AstroCarto.org is instant, interactive, and starts at $9.9 one-time—making it ideal for exploring your map, comparing multiple shortlisted cities, and asking targeted follow-up questions. A 1-on-1 human astrocartographer ($150–$400+) is best when you want live human dialogue and deep multi-technique synthesis for a major life move."
+      },
+      {
+        "title": "What birth information do I need for an accurate reading?",
+        "description": "You need your exact birth date, birth time (ideally to the minute from a birth certificate), and birth city so the calculator can resolve exact coordinates and historical timezone/DST offsets accurately."
+      },
+      {
+        "title": "Can I still get a reading if I don't know my exact birth time?",
+        "description": "Without an exact birth time, planetary line longitudes can shift by hundreds of miles, so city-level readings are less reliable. If you only have a rough time window (for example, within 30 minutes), treat regional patterns as exploratory and verify your exact birth time before making relocation decisions."
+      },
+      {
+        "title": "Why can two people on the same Venus or Jupiter line experience it differently?",
+        "description": "A planetary line activates the planet as it already exists in your natal chart—including its zodiac sign, house rulership, and aspects to other planets—plus your relocated house cusps in that city. That is why a complete reading always looks beyond a single line label."
+      },
+      {
+        "title": "Does an astrocartography reading include relocation chart analysis?",
+        "description": "Yes, a thorough location workflow pairs your global astrocartography map with a single-city relocation chart. You can generate your world map and AI reading on this page, then open our Relocation Chart Calculator to inspect how all twelve houses shift in your top cities."
+      },
+      {
+        "title": "How much does an astrocartography reading cost on AstroCarto.org?",
+        "description": "Generating your interactive astrocartography map and single-city relocation chart is free, and new signed-in accounts include starter credits to try Ask AI. For deeper multi-city readings, follow-up questions, and chart exports, one-time credit packs start at $9.9 (150 credits, valid forever with no auto-renewal)."
+      }
+    ]
+  },
+  "cta": {
+    "name": "cta",
+    "title": "Ready for Your Personalized Astrocartography Reading?",
+    "description": "Plot your planetary lines in seconds above, explore how your shortlisted cities align with love, career, and home, and unlock deeper AI interpretation whenever you are ready.",
+    "buttons": [
+      {
+        "title": "Start Your Map Reading",
+        "icon": "RiCompass3Line",
+        "url": "#generator",
+        "target": "_self",
+        "variant": "default"
+      },
+      {
+        "title": "Compare Reading Plans",
+        "icon": "RiSparklingLine",
+        "url": "/pricing",
+        "target": "_self",
+        "variant": "outline"
+      },
+      {
+        "title": "Open Relocation Chart",
+        "icon": "RiPieChartLine",
+        "url": "/relocation-chart-calculator",
+        "target": "_self",
+        "variant": "outline"
+      }
+    ]
+  },
+  "schemaLabels": {
+    "breadcrumbHome": "Home",
+    "breadcrumbCurrent": "Astrocartography Reading"
+  }
+}

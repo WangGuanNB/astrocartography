@@ -153,6 +153,10 @@ export async function getHomeLinePage(locale: string): Promise<CalculatorPage> {
   return (await getPage("home-line-astrocartography", locale)) as CalculatorPage;
 }
 
+export async function getAstrocartographyReadingPage(locale: string): Promise<CalculatorPage> {
+  return (await getPage("astrocartography-reading", locale)) as CalculatorPage;
+}
+
 export async function getPage(
   name: string,
   locale: string

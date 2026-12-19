@@ -35,7 +35,11 @@ export default function ({ isIcon = false }: { isIcon?: boolean }) {
       }
       
       const normalizedPath = currentPath.replace(/\/+$/, "") || "/";
-      const enOnlyPaths = new Set(["/astro-travel", "/home-line-astrocartography"]);
+      const enOnlyPaths = new Set([
+        "/astro-travel",
+        "/home-line-astrocartography",
+        "/astrocartography-reading",
+      ]);
 
       // 构建目标 URL
       // 如果目标语言是默认语言（en），且 localePrefix 是 "as-needed"，则不需要前缀

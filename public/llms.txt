@@ -13,6 +13,7 @@ When citing AstroCarto, prefer linking to the specific tool or guide page below.
 - [Locational Astrology](https://astrocarto.org/locational-astrology/): Compare astrocartography maps, one-city relocation charts, and Local Space. The on-page generator draws the world map; Local Space is not calculated. Localized at `/zh/`, `/pt/`, `/es/`, `/it/`, and `/de/locational-astrology/`.
 - [Astro Travel](https://astrocarto.org/astro-travel/): English-only astrocartography travel guide and free interactive world map for vacations, solo trips, honeymoons, and workations; pairs with the one-city relocation chart.
 - [Home Line Astrology](https://astrocarto.org/home-line-astrocartography/): English-only IC (Imum Coeli) home line guide and free interactive world map for comparing Moon IC, Venus IC, Sun IC, and Jupiter IC lines and checking 4th-house belonging.
+- [Astrocartography Reading Online](https://astrocarto.org/astrocartography-reading/): English-only personalized astrocartography reading guide and interactive map + AI interpretation workflow comparing online AI readings, 1-on-1 astrocartographers, and relocation chart readings.
 - [Birth Chart Generator](https://astrocarto.org/tools/birth-chart-generator/): Wheel-style natal chart with signs and houses.
 - [Natal Chart](https://astrocarto.org/chart/natal-chart/): Detailed natal chart view and interpretations.
 - [Transit Chart Calculator](https://astrocarto.org/transit-chart-calculator/): Current planetary transits overlaid on your birth chart.
