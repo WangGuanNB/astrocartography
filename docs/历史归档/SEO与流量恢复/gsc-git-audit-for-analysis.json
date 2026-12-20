@@ -1,0 +1,161 @@
+{
+  "meta": {
+    "repo": "astrocartography",
+    "site": "https://astrocarto.org",
+    "gsc_property": "sc-domain:astrocarto.org",
+    "branch": "main",
+    "generated_at": "2026-10-23",
+    "data_sources": [
+      "git log (local clone)",
+      "首页曝光下跌.md (GSC summary through 2026-09-21)"
+    ],
+    "not_included": [
+      "GSC Search Console API exports",
+      "Server logs / Cloudflare analytics",
+      "Stripe or payment data"
+    ],
+    "purpose": "Structured changelog + GSC context for external LLM root-cause analysis"
+  },
+  "gsc_baseline_from_internal_doc": {
+    "report_file": "my-page-analytics-factory/DB/astrocartography/output/reports/gsc-report-2026-09-21.xlsx",
+    "range": "2026-06-24 to 2026-09-21",
+    "last_7d_vs_prior_7d": {
+      "site_impressions_change_pct": -12.9,
+      "site_clicks_change_pct": -30.4,
+      "site_avg_position": 8.49,
+      "en_home_impressions_change_pct": -34.3,
+      "en_home_clicks_change_pct": -40.5,
+      "home_share_of_click_loss_pct": 65,
+      "home_share_of_impression_loss_pct": 76,
+      "primary_driver": "impressions_down_not_ctr_collapse"
+    },
+    "period_compare_2026_09_11_to_17_vs_09_04_to_10": {
+      "site_impressions": { "prior": 214583, "current": 201292, "change_pct": -6.2 },
+      "site_clicks": { "prior": 7132, "current": 5612, "change_pct": -21.3 },
+      "en_home_impressions": { "prior": 56426, "current": 37083, "change_pct": -34.3 },
+      "en_home_clicks": { "prior": 2984, "current": 1775, "change_pct": -40.5 },
+      "en_home_avg_position": { "prior": 7.57, "current": 8.58, "delta": 1.01 },
+      "notes": [
+        "Decline visible before 2026-09-18 Plus launch",
+        "2026-09-21 is partial GSC day in doc"
+      ]
+    }
+  },
+  "april_2026_window": {
+    "since": "2026-04-08",
+    "until": "2026-04-30",
+    "commits": [
+      { "date": "2026-04-29", "hash": "ed04b1b", "subject": "chore: add wrangler to devDependencies for CI deployment" },
+      { "date": "2026-04-29", "hash": "42a2e39", "subject": "feat: migrate database from Supabase PostgreSQL to Cloudflare D1 SQLite", "seo_risk": "infrastructure", "crawl_risk_if_misconfigured": "5xx/latency" },
+      { "date": "2026-04-29", "hash": "999f1ba", "subject": "开启paypal支付" },
+      { "date": "2026-04-28", "hash": "7ae5139", "subject": "提交" },
+      { "date": "2026-04-28", "hash": "3762d8b", "subject": "提交外链徽章" },
+      { "date": "2026-04-28", "hash": "cfa2919", "subject": "提交外链徽章" },
+      { "date": "2026-04-26", "hash": "728fa72", "subject": "首页的搜索意图修改", "seo_risk": "high_content", "files": ["public/sitemap.xml", "src/app/[locale]/(default)/page.tsx", "src/i18n/pages/landing/en.json", "src/i18n/pages/landing/es.json", "src/i18n/pages/landing/it.json", "src/i18n/pages/landing/pt.json"] },
+      { "date": "2026-04-24", "hash": "2a92865", "subject": "提交徽章" },
+      { "date": "2026-04-23", "hash": "0c2647b", "subject": "提交Google文章", "seo_risk": "high_metadata", "files": ["public/sitemap.xml", "src/app/[locale]/(default)/page.tsx"] },
+      { "date": "2026-04-20", "hash": "f24575e", "subject": "提交修复", "seo_risk": "negligible", "note": "reverted yandex meta in layout" },
+      { "date": "2026-04-20", "hash": "3ee8410", "subject": "提交验证", "seo_risk": "negligible" },
+      { "date": "2026-04-20", "hash": "8f9ce22", "subject": "提交webmaster的验证", "seo_risk": "negligible" },
+      { "date": "2026-04-16", "hash": "54ca9ee", "subject": "解决部署" },
+      { "date": "2026-04-15", "hash": "9d85105", "subject": "提交composite-chart-calculator", "seo_risk": "new_pages_nav_links" },
+      { "date": "2026-04-13", "hash": "6edccca", "subject": "提交暂时不配置paypal" },
+      { "date": "2026-04-13", "hash": "027786b", "subject": "提交paypal支付" },
+      { "date": "2026-04-11", "hash": "cacc6f1", "subject": "修复pc端无法用Ask AI" },
+      { "date": "2026-04-09", "hash": "8a8525e", "subject": "提交solar return chart内页" },
+      { "date": "2026-04-08", "hash": "5b61348", "subject": "新增支持历史记录和下载星图", "seo_risk": "low", "note": "messages/pricing copy; not homepage metadata title" }
+    ],
+    "high_signal_commits_detail": {
+      "0c2647b_2026_04_23": {
+        "homepage_metadata": [
+          "title template default suffix | Astrocarto",
+          "openGraph.siteName Astrocarto",
+          "openGraph.images hero-web.webp",
+          "twitter card summary_large_image",
+          "robots.googleBot max-snippet/image-preview"
+        ],
+        "homepage_body_copy": false,
+        "hero_h1_changed": false,
+        "sitemap": "restructured comments removed; lastmod updated to 2026-04-23 for homepage locales"
+      },
+      "728fa72_2026_04_26": {
+        "homepage_metadata_title_h1": false,
+        "hero_h1_unchanged_note": "hero.title remained Astrocartography Calculator - Discover Your Ideal Location at commit time",
+        "content_changes": [
+          "landing introduce section rewritten (informational astrocartography intent)",
+          "FAQ expanded with new questions (what is astrocartography, best line, vs birth chart, etc.)",
+          "FAQPage JSON-LD added on homepage page.tsx"
+        ],
+        "sitemap": "lastmod bumped to 2026-04-26 for several homepage URLs",
+        "locale_scope": "large it.json landing rewrite; en/es/pt introduce+faq"
+      },
+      "2026_04_20_cluster": {
+        "google_impact": "none expected",
+        "changes": ["yandex verification file", "layout yandex meta add then remove same day"]
+      }
+    },
+    "unchanged_in_window": {
+      "public_robots_txt": true,
+      "src_middleware_ts": true,
+      "messages_en_metadata_title": true
+    }
+  },
+  "september_2026_window": {
+    "since": "2026-09-01",
+    "until": "2026-09-30",
+    "commits_count": 35,
+    "commits_seo_relevant": [
+      { "date": "2026-09-26", "hash": "c9d2d9b", "subject": "rising-sign calculator upgrade + sitemap lastmod", "homepage": false },
+      { "date": "2026-09-23", "hash": "342d681", "subject": "lines hub i18n; remove about/showcase/color/converter; sitemap", "homepage": false, "seo_risk": "medium_internal_linking_sitemap" },
+      { "date": "2026-09-21", "hash": "6729224", "subject": "chore(seo): refresh homepage cache and sitemap metadata", "homepage": true, "changes": ["revalidate 604800 -> 86400 (7d ISR to 1d)", "sitemap lastmod for home locales"] },
+      { "date": "2026-09-20", "hash": "cbc9dae", "subject": "pricing tier copy landing all locales", "homepage": "footer/pricing adjacent", "hero_h1": false },
+      { "date": "2026-09-19", "hash": "1163de0", "subject": "hide homepage Free label; partner badges UI", "homepage": true, "ui_not_h1": true },
+      { "date": "2026-09-19", "hash": "33cd8ea", "subject": "route internal equity to locale homes with branded anchors", "seo_risk": "internal_link_graph" },
+      { "date": "2026-09-18", "hash": "33a6bcf", "subject": "pricing rebalance + enable Plus", "product_not_proven_seo_cause_per_doc": true },
+      { "date": "2026-09-02", "hash": "818822f", "subject": "astrology-houses hub + robots allow new calculators", "homepage": false },
+      { "date": "2026-09-04", "hash": "4ee08bb", "subject": "disable Google AdSense env", "homepage": false }
+    ],
+    "footer_dnofollow_burst": {
+      "range": "2026-09-10 to 2026-09-20",
+      "note": "Many footer partner badge commits (dofollow/nofollow toggles); unlikely direct homepage impression driver but changes outbound link footprint"
+    },
+    "homepage_title_h1_changes_in_september_git": "none identified in commit messages touching landing hero title or messages metadata.title for en homepage",
+    "post_mortem_fixes_already_applied": [
+      { "date": "2026-09-21", "hash": "6729224", "fix": "ISR 1 day + sitemap lastmod correction per 首页曝光下跌.md" }
+    ]
+  },
+  "hypothesis_seeds_for_llm": [
+    {
+      "id": "H1",
+      "hypothesis": "English homepage impression loss is query/ranking mix (position ~7.6 to ~8.6) not site-wide technical collapse",
+      "supports": ["gsc_baseline avg position delta", "other locales mixed"]
+    },
+    {
+      "id": "H2",
+      "hypothesis": "April 2026 content intent shift (728fa72 FAQ/introduce) could affect relevance for calculator queries if deployed near user’s April GSC dip (verify dates in GSC)",
+      "supports": ["728fa72 large copy change without H1 change"]
+    },
+    {
+      "id": "H3",
+      "hypothesis": "September decline started before Plus; pricing/footer/badge churn is weak primary cause",
+      "supports": ["internal doc timeline", "commit dates"]
+    },
+    {
+      "id": "H4",
+      "hypothesis": "Stale ISR (7d) may have delayed Google seeing updates until 2026-09-21 fix — explains freshness not ranking recovery",
+      "supports": ["6729224", "doc note"]
+    },
+    {
+      "id": "H5",
+      "hypothesis": "D1 migration 2026-04-29 could cause transient crawl errors if production had errors — needs GSC crawl stats",
+      "supports": ["42a2e39 infrastructure"]
+    }
+  ],
+  "gsc_checks_human_must_run": [
+    "Settings > Crawl stats: 5xx and response time around suspected drop weeks",
+    "Page indexing: duplicate canonical on / and /en/",
+    "Performance: query-level export for en home top queries impressions 2026-09-04 vs 2026-09-17",
+    "URL Inspection: live test homepage rendered HTML H1 vs SERP"
+  ],
+  "claude_analysis_prompt_suggestion": "Using gsc-git-audit-for-analysis.json, correlate GSC impression/position/CTR changes with dated commits. Separate (A) homepage metadata/H1/canonical, (B) homepage body intent, (C) infrastructure, (D) internal linking/sitemap. Output ranked likely causes with confidence and what evidence would falsify each."
+}
