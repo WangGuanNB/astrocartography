@@ -51,10 +51,19 @@ function mirrorToPvuv(
   if (typeof window === 'undefined' || process.env.NODE_ENV !== 'production') {
     return;
   }
-  if (!PVUV_FUNNEL_EVENTS.has(eventName) || typeof window.pvuv !== 'function') {
+  if (!PVUV_FUNNEL_EVENTS.has(eventName)) {
     return;
   }
   try {
+    // Support pvuv.ai/f.js native preload queue (window.pvuv.q) so early mount events
+    // like payment_success_viewed are never dropped before f.js finishes loading.
+    if (typeof window.pvuv !== 'function') {
+      const stub: any = (...args: any[]) => {
+        (stub.q = stub.q || []).push(args);
+      };
+      stub.q = [];
+      window.pvuv = stub;
+    }
     const safeProps: Record<string, string | number | boolean> = {};
     if (eventParams) {
       const allowedKeys = [
@@ -80,7 +89,7 @@ function mirrorToPvuv(
         }
       }
     }
-    window.pvuv(
+    window.pvuv?.(
       'event',
       eventName,
       Object.keys(safeProps).length > 0 ? safeProps : undefined

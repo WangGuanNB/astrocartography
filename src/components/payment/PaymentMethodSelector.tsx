@@ -152,7 +152,10 @@ export function PaymentMethodSelector({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm p-5">
+      <DialogContent
+        overlayClassName="z-[2100]"
+        className="sm:max-w-sm p-5 z-[2101]"
+      >
         {/* 标题：小而精，不占太多空间 */}
         <DialogHeader className="pb-1">
           <div className="flex items-center gap-1.5">

@@ -60,7 +60,10 @@ export default function SignModal() {
   if (isDesktop) {
     return (
       <Dialog open={showSignModal} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[425px]">
+        <DialogContent
+          overlayClassName="z-[2200]"
+          className="max-h-[90vh] overflow-y-auto sm:max-w-[425px] z-[2201]"
+        >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
@@ -73,7 +76,10 @@ export default function SignModal() {
 
   return (
     <Drawer open={showSignModal} onOpenChange={handleOpenChange}>
-      <DrawerContent className="max-h-[92vh] overflow-y-auto">
+      <DrawerContent
+        overlayClassName="z-[2200]"
+        className="max-h-[92vh] overflow-y-auto z-[2201]"
+      >
         <DrawerHeader className="text-left">
           <DrawerTitle>{title}</DrawerTitle>
           <DrawerDescription>{description}</DrawerDescription>
