@@ -1,3 +1,4 @@
+import { and, eq, gte, sql } from "drizzle-orm";
 import { aiChatEvents } from "@/db/schema";
 import { db } from "@/db";
 
@@ -52,4 +53,27 @@ export async function recordAiChatEvent(input: AiChatEventInput) {
     text_characters: input.textCharacters ?? null,
     error_kind: input.errorKind ?? null,
   });
+}
+
+export async function countRecentGuestTrialsByIpHash(
+  guestUserUuid: string,
+  windowHours: number = 24,
+): Promise<number> {
+  try {
+    const cutoff = new Date(Date.now() - windowHours * 60 * 60 * 1000);
+    const rows = await db()
+      .select({ count: sql<number>`count(*)` })
+      .from(aiChatEvents)
+      .where(
+        and(
+          eq(aiChatEvents.user_uuid, guestUserUuid),
+          eq(aiChatEvents.event, "request_completed"),
+          gte(aiChatEvents.created_at, cutoff),
+        ),
+      );
+    return Number(rows[0]?.count ?? 0);
+  } catch {
+    // Fail open if telemetry DB is momentarily unreachable; HttpOnly cookie still gates repeat trials.
+    return 0;
+  }
 }

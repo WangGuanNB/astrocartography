@@ -17,7 +17,10 @@ import {
 import { getUserUuid } from "@/services/user";
 import { getUserCredits, decreaseCredits, CreditsTransType } from "@/services/credit";
 import { getAIChatCreditCost } from "@/services/config";
-import { recordAiChatEvent } from "@/models/ai-chat-event";
+import {
+  countRecentGuestTrialsByIpHash,
+  recordAiChatEvent,
+} from "@/models/ai-chat-event";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { resolveChatLanguage } from "@/lib/chat-language";
 import { chatCitiesSchema, formatSelectedCityEvidence, type ChatCity } from "@/lib/chat-city-context";
@@ -26,6 +29,42 @@ const ASTRO_CHAT_MODEL =
   process.env.DEEPSEEK_ASTRO_CHAT_MODEL ||
   process.env.ASTRO_CHAT_MODEL ||
   "deepseek-v4-flash";
+const GUEST_TRIAL_COOKIE_NAME = "ac_guest_trial";
+const GUEST_TRIAL_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60; // 30 days
+const GUEST_TRIAL_IP_DAILY_LIMIT = 2;
+
+function extractClientIp(req: Request): string {
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) {
+    const first = xff.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return req.headers.get("x-real-ip")?.trim() || "";
+}
+
+async function hashGuestIp(ip: string): Promise<string> {
+  const data = new TextEncoder().encode(`astrocarto-guest:${ip}`);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  const hex = Array.from(new Uint8Array(digest))
+    .slice(0, 8)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return `guest:${hex}`;
+}
+
+function hasGuestTrialCookie(req: Request): boolean {
+  const cookieHeader = req.headers.get("cookie") || "";
+  return cookieHeader
+    .split(";")
+    .some((part) => part.trim().startsWith(`${GUEST_TRIAL_COOKIE_NAME}=1`));
+}
+
+function buildGuestTrialSetCookie(req: Request): string {
+  const isHttps = req.url.startsWith("https://");
+  return `${GUEST_TRIAL_COOKIE_NAME}=1; Path=/; Max-Age=${GUEST_TRIAL_COOKIE_MAX_AGE_SECONDS}; HttpOnly; SameSite=Lax${isHttps ? "; Secure" : ""}`;
+}
 const CITY_COMPARISON_REPORT_CREDIT_COST = 50;
 const RISING_SIGN_DEEP_REPORT_CREDIT_COST = 50;
 const SYNASTRY_DEEP_REPORT_CREDIT_COST = 50;
@@ -423,8 +462,9 @@ async function startStandardDeepSeekStream(
 
 function createStandardStreamResponse(
   started: StartedDeepSeekStream,
-  userUuid: string,
+  userUuid: string | null,
   creditCost: number,
+  setCookieHeader?: string,
 ) {
   const encoder = new TextEncoder();
   let cancelled = false;
@@ -471,11 +511,14 @@ function createStandardStreamResponse(
 
           // A complete response is the only point at which a standard-chat
           // credit is settled. An interrupted stream remains free to the user.
-          await decreaseCredits({
-            user_uuid: userUuid,
-            trans_type: CreditsTransType.AIChat,
-            credits: creditCost,
-          });
+          // Guest first-question trials skip credit deduction.
+          if (userUuid && creditCost > 0) {
+            await decreaseCredits({
+              user_uuid: userUuid,
+              trans_type: CreditsTransType.AIChat,
+              credits: creditCost,
+            });
+          }
 
           logChatEvent(started.trace, "provider_completed", {
             provider: "deepseek",
@@ -491,12 +534,14 @@ function createStandardStreamResponse(
             totalTokens: usage.totalTokens,
             warningCount: warnings?.length || 0,
           });
-          logChatEvent(started.trace, "credits_settled", {
-            creditCost,
-            provider: "deepseek",
-            model: response.modelId || ASTRO_CHAT_MODEL,
-            textCharacters,
-          });
+          if (userUuid && creditCost > 0) {
+            logChatEvent(started.trace, "credits_settled", {
+              creditCost,
+              provider: "deepseek",
+              model: response.modelId || ASTRO_CHAT_MODEL,
+              textCharacters,
+            });
+          }
           logChatEvent(started.trace, "request_completed", {
             provider: "deepseek",
             model: response.modelId || ASTRO_CHAT_MODEL,
@@ -531,15 +576,18 @@ function createStandardStreamResponse(
     },
   });
 
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "X-Vercel-AI-Data-Stream": "v1",
-      "X-Astro-Chat-Provider": "deepseek",
-      "X-Astro-Chat-Model": ASTRO_CHAT_MODEL,
-      "X-Astro-Chat-Trace-Id": started.trace.id,
-    },
-  });
+  const headers: Record<string, string> = {
+    "Content-Type": "text/plain; charset=utf-8",
+    "X-Vercel-AI-Data-Stream": "v1",
+    "X-Astro-Chat-Provider": "deepseek",
+    "X-Astro-Chat-Model": ASTRO_CHAT_MODEL,
+    "X-Astro-Chat-Trace-Id": started.trace.id,
+  };
+  if (setCookieHeader) {
+    headers["Set-Cookie"] = setCookieHeader;
+  }
+
+  return new Response(stream, { headers });
 }
 
 function extractTextValue(value: unknown): string {
@@ -766,7 +814,11 @@ async function generateReliableAnswer(
     : new Error("No AI provider produced a response");
 }
 
-function createDataStreamResponse(answer: GeneratedAnswer, trace: ChatTrace) {
+function createDataStreamResponse(
+  answer: GeneratedAnswer,
+  trace: ChatTrace,
+  setCookieHeader?: string,
+) {
   const encoder = new TextEncoder();
   const chunks = answer.text.match(/[\s\S]{1,180}/g) || [answer.text];
   const stream = new ReadableStream<Uint8Array>({
@@ -779,23 +831,29 @@ function createDataStreamResponse(answer: GeneratedAnswer, trace: ChatTrace) {
     },
   });
 
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "X-Vercel-AI-Data-Stream": "v1",
-      "X-Astro-Chat-Provider": answer.provider,
-      "X-Astro-Chat-Model": answer.model,
-      "X-Astro-Chat-Trace-Id": trace.id,
-    },
-  });
+  const headers: Record<string, string> = {
+    "Content-Type": "text/plain; charset=utf-8",
+    "X-Vercel-AI-Data-Stream": "v1",
+    "X-Astro-Chat-Provider": answer.provider,
+    "X-Astro-Chat-Model": answer.model,
+    "X-Astro-Chat-Trace-Id": trace.id,
+  };
+  if (setCookieHeader) {
+    headers["Set-Cookie"] = setCookieHeader;
+  }
+
+  return new Response(stream, { headers });
 }
 
 async function settleChatCredits(
-  userUuid: string,
+  userUuid: string | null,
   creditCost: number,
   answer: GeneratedAnswer,
   trace: ChatTrace,
 ) {
+  if (!userUuid || creditCost <= 0) {
+    return;
+  }
   await decreaseCredits({
     user_uuid: userUuid,
     trans_type: CreditsTransType.AIChat,
@@ -1012,25 +1070,67 @@ export async function POST(req: Request) {
       });
     }
 
-    // 🔥 检查用户是否登录
+    // 🔥 检查用户是否登录；未登录用户仅允许普通聊天的第 1 次免费试问（Cookie + IP 哈希双层防刷）
     const user_uuid = await getUserUuid();
-    if (!user_uuid) {
-      logChatEvent(trace, "request_rejected", { reason: "auth_required" });
-      // 返回 401 状态码，添加 type 字段标识为需要登录
-      return new Response(
-        JSON.stringify({ 
-          code: 401, 
-          type: 'auth_required',
-          message: "Please sign in to continue using Astro Chat" 
-        }),
-        { status: 401, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
-    trace.userUuid = user_uuid;
+    const userMessageCountInPayload = messages.filter((m) => m.role === "user").length;
+    let isGuestTrial = false;
+    let guestCookieHeader: string | undefined;
 
-    // 🔥 获取 AI 消耗的积分数量：普通聊天读取配置，深度报告固定 50 credits
-    const creditCost =
-      requestType === "city_comparison_report"
+    if (!user_uuid) {
+      const canConsiderGuestTrial =
+        requestType === "standard" &&
+        userMessageCountInPayload <= 1 &&
+        !hasGuestTrialCookie(req);
+
+      if (canConsiderGuestTrial) {
+        const clientIp = extractClientIp(req);
+        const guestTraceUserUuid = clientIp
+          ? await hashGuestIp(clientIp)
+          : "guest:unknown";
+        const isLocalDevIp =
+          !clientIp ||
+          clientIp === "127.0.0.1" ||
+          clientIp === "::1" ||
+          clientIp === "::ffff:127.0.0.1";
+        const recentGuestTrials = isLocalDevIp
+          ? 0
+          : await countRecentGuestTrialsByIpHash(guestTraceUserUuid, 24);
+
+        if (recentGuestTrials < GUEST_TRIAL_IP_DAILY_LIMIT) {
+          isGuestTrial = true;
+          trace.userUuid = guestTraceUserUuid;
+          guestCookieHeader = buildGuestTrialSetCookie(req);
+          logChatEvent(trace, "guest_trial_granted", {
+            recentGuestTrials,
+          });
+        } else {
+          logChatEvent(trace, "request_rejected", {
+            reason: "guest_trial_ip_limit",
+            recentGuestTrials,
+          });
+        }
+      }
+
+      if (!isGuestTrial) {
+        logChatEvent(trace, "request_rejected", { reason: "auth_required" });
+        // 返回 401 状态码，添加 type 字段标识为需要登录
+        return new Response(
+          JSON.stringify({ 
+            code: 401, 
+            type: 'auth_required',
+            message: "Please sign in to continue using Astro Chat" 
+          }),
+          { status: 401, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    } else {
+      trace.userUuid = user_uuid;
+    }
+
+    // 🔥 获取 AI 消耗的积分数量：普通聊天读取配置，深度报告固定 50 credits，游客首问免费
+    const creditCost = isGuestTrial
+      ? 0
+      : requestType === "city_comparison_report"
         ? CITY_COMPARISON_REPORT_CREDIT_COST
         : requestType === "rising_sign_deep_report"
           ? RISING_SIGN_DEEP_REPORT_CREDIT_COST
@@ -1040,27 +1140,29 @@ export async function POST(req: Request) {
               ? NATAL_DEEP_REPORT_CREDIT_COST
               : getAIChatCreditCost();
     
-    // 🔥 检查用户积分余额
-    const userCredits = await getUserCredits(user_uuid);
-    if (userCredits.left_credits < creditCost) {
-      logChatEvent(trace, "request_rejected", {
-        reason: "insufficient_credits",
-        creditCost,
-      });
-      // 返回 402 状态码，添加 type 字段标识为积分不足
-      return new Response(
-        JSON.stringify({
-          code: 402,
-          type: 'insufficient_credits',
-          message: `Insufficient credits. ${creditCost} credits required, current balance: ${userCredits.left_credits} credits`,
+    // 🔥 检查用户积分余额（仅已登录用户）
+    if (!isGuestTrial && user_uuid) {
+      const userCredits = await getUserCredits(user_uuid);
+      if (userCredits.left_credits < creditCost) {
+        logChatEvent(trace, "request_rejected", {
+          reason: "insufficient_credits",
           creditCost,
-          currentBalance: userCredits.left_credits,
-        }),
-        {
-          status: 402,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      );
+        });
+        // 返回 402 状态码，添加 type 字段标识为积分不足
+        return new Response(
+          JSON.stringify({
+            code: 402,
+            type: 'insufficient_credits',
+            message: `Insufficient credits. ${creditCost} credits required, current balance: ${userCredits.left_credits} credits`,
+            creditCost,
+            currentBalance: userCredits.left_credits,
+          }),
+          {
+            status: 402,
+            headers: { 'Content-Type': 'application/json' },
+          }
+        );
+      }
     }
 
     try {
@@ -1150,7 +1252,12 @@ export async function POST(req: Request) {
       if (requestType === "standard") {
         try {
           const started = await startStandardDeepSeekStream(conversationMessages, trace);
-          return createStandardStreamResponse(started, user_uuid, creditCost);
+          return createStandardStreamResponse(
+            started,
+            isGuestTrial ? null : user_uuid,
+            creditCost,
+            guestCookieHeader,
+          );
         } catch (primaryError) {
           // A fallback is only attempted before any text reached the visitor.
           // Once a response is streaming, changing provider could show two
@@ -1176,7 +1283,7 @@ export async function POST(req: Request) {
             provider: "kie",
             model: fallback.model,
           };
-          await settleChatCredits(user_uuid, creditCost, answer, trace);
+          await settleChatCredits(isGuestTrial ? null : user_uuid, creditCost, answer, trace);
           logChatEvent(trace, "fallback_recovered", {
             provider: "kie",
             model: fallback.model,
@@ -1188,7 +1295,7 @@ export async function POST(req: Request) {
             textCharacters: fallback.text.length,
             delivery: "buffered_fallback",
           });
-          return createDataStreamResponse(answer, trace);
+          return createDataStreamResponse(answer, trace, guestCookieHeader);
         }
       }
 

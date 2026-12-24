@@ -1041,12 +1041,9 @@ export default function AstroChat({
     handleSuggestedQuestionClick(autoSendQuestion);
   }, [open, autoSendQuestion, autoSendQuestionKey, handleSuggestedQuestionClick]);
 
-  // 登录完成后自动接续发送登录前被 401 拦下的问题，避免用户登录后面对空白聊天框流失
+  // 登录完成后自动接续发送登录前被 401 或登录墙拦下的问题，避免用户登录后面对空白聊天框流失
   useEffect(() => {
     if (!open || !user || isLoading || submissionInFlightRef.current) {
-      return;
-    }
-    if (messages.some((m) => m.role === 'assistant')) {
       return;
     }
     const pending = consumePendingAiQuestion();
@@ -1291,9 +1288,8 @@ export default function AstroChat({
               return null;
             })()}
 
-            {/* 登录提示 - 当免费问题用完后显示 */}
-            {/* 🔥 修复：恢复登录按钮显示，当未登录且免费问题用完后显示 */}
-            {!user && userMessageCount >= FREE_QUESTIONS_LIMIT && (
+            {/* 登录提示 - 当免费问题回答完成后显示 */}
+            {!user && !isLoading && userMessageCount >= FREE_QUESTIONS_LIMIT && (
               <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/50 text-white rounded-lg px-4 py-4 text-sm">
                 <div className="flex items-start gap-3">
                   <Sparkles className="size-5 text-purple-400 flex-shrink-0 mt-0.5" />
@@ -1320,8 +1316,8 @@ export default function AstroChat({
       {/* 输入框 - 固定在底部 */}
       <form onSubmit={onSubmit} className="pt-4 border-t border-white/10 px-4 pb-4 bg-gradient-to-br from-purple-900/20 via-gray-900/95 to-gray-900/95 flex-shrink-0">
           {!synastryData && <ChatCitySelector cities={selectedCities} onChange={setSelectedCities} locale={locale} disabled={isLoading} />}
-          {/* 未登录且免费问题用尽时的提示 */}
-          {!user && !canAskQuestion && (
+          {/* 未登录且免费问题回答完成并已用尽时的提示 */}
+          {!user && !isLoading && !canAskQuestion && (
             <div className="mb-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400 text-xs text-center">
               {t('sign_in_notice')}
             </div>
