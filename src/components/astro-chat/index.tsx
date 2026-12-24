@@ -1288,86 +1288,75 @@ export default function AstroChat({
               return null;
             })()}
 
-            {/* 登录提示 - 当免费问题回答完成后显示 */}
-            {!user && !isLoading && userMessageCount >= FREE_QUESTIONS_LIMIT && (
-              <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/50 text-white rounded-lg px-4 py-4 text-sm">
-                <div className="flex items-start gap-3">
-                  <Sparkles className="size-5 text-purple-400 flex-shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <p className="font-medium mb-1">{t('continue_title')}</p>
-                    <p className="text-gray-300 text-xs mb-3">
-                      {t('continue_description')}
-                    </p>
-                    <Button
-                      onClick={() => {
-                        requestLogin();
-                      }}
-                      className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white text-xs"
-                    >
-                      {t('sign_in_continue')}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+            </div>
         </div>
 
       {/* 输入框 - 固定在底部 */}
-      <form onSubmit={onSubmit} className="pt-4 border-t border-white/10 px-4 pb-4 bg-gradient-to-br from-purple-900/20 via-gray-900/95 to-gray-900/95 flex-shrink-0">
-          {!synastryData && <ChatCitySelector cities={selectedCities} onChange={setSelectedCities} locale={locale} disabled={isLoading} />}
-          {/* 未登录且免费问题回答完成并已用尽时的提示 */}
-          {!user && !isLoading && !canAskQuestion && (
-            <div className="mb-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400 text-xs text-center">
-              {t('sign_in_notice')}
+      <form onSubmit={onSubmit} className="pt-3 border-t border-white/10 px-4 pb-4 bg-gradient-to-br from-purple-900/20 via-gray-900/95 to-gray-900/95 flex-shrink-0">
+          {!user && !isLoading && !canAskQuestion ? (
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-purple-500/40 bg-gradient-to-r from-purple-500/15 to-pink-500/15 px-3 py-2.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <Sparkles className="size-4 text-purple-400 flex-shrink-0" />
+                <span className="text-xs text-gray-200 leading-snug">
+                  {t('sign_in_notice')}
+                </span>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => requestLogin()}
+                className="flex-shrink-0 h-8 px-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white text-xs font-medium"
+              >
+                {t('sign_in_continue')}
+              </Button>
             </div>
-          )}
-          {/* 已登录用户显示积分消耗说明 */}
-          {user && (
-            <div className="mb-3 flex items-center justify-center gap-2 p-2 bg-blue-500/10 border border-blue-500/30 rounded-lg text-blue-400 text-xs">
-              <Coins className="size-3.5" />
-              <span>
-                {userCredits !== null && (
-                  <span className="font-semibold">{t('credits_label', { credits: userCredits })} | </span>
-                )}
-                {effectiveCreditCost === 1 
-                  ? t('credit_cost_notice_singular', { credits: effectiveCreditCost })
-                  : t('credit_cost_notice', { credits: effectiveCreditCost })
-                }
-              </span>
-            </div>
-          )}
-          <div className="flex gap-2">
-            <Textarea
-              ref={textareaRef}
-              value={input}
-              onChange={handleInputChange}
-              placeholder={
-                !user && !canAskQuestion
-                  ? t('sign_in_placeholder')
-                  : t('question_placeholder')
-              }
-              className="min-h-[60px] max-h-[120px] resize-none bg-white/5 border-white/20 text-white placeholder:text-gray-500 focus:border-purple-500 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
-              disabled={isLoading || (!user && !canAskQuestion)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  onSubmit(e);
-                }
-              }}
-            />
-            <Button
-              type="submit"
-              disabled={isLoading || !input.trim() || (!user && !canAskQuestion)}
-              className="bg-gradient-to-br from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isLoading ? (
-                <div className="size-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <Send className="size-5" />
+          ) : (
+            <>
+              {!synastryData && <ChatCitySelector cities={selectedCities} onChange={setSelectedCities} locale={locale} disabled={isLoading} />}
+              {/* 已登录用户显示积分消耗说明 */}
+              {user && (
+                <div className="mb-3 flex items-center justify-center gap-2 p-2 bg-blue-500/10 border border-blue-500/30 rounded-lg text-blue-400 text-xs">
+                  <Coins className="size-3.5" />
+                  <span>
+                    {userCredits !== null && (
+                      <span className="font-semibold">{t('credits_label', { credits: userCredits })} | </span>
+                    )}
+                    {effectiveCreditCost === 1 
+                      ? t('credit_cost_notice_singular', { credits: effectiveCreditCost })
+                      : t('credit_cost_notice', { credits: effectiveCreditCost })
+                    }
+                  </span>
+                </div>
               )}
-            </Button>
-          </div>
+              <div className="flex gap-2">
+                <Textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={handleInputChange}
+                  placeholder={t('question_placeholder')}
+                  className="min-h-[60px] max-h-[120px] resize-none bg-white/5 border-white/20 text-white placeholder:text-gray-500 focus:border-purple-500 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={isLoading}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      onSubmit(e);
+                    }
+                  }}
+                />
+                <Button
+                  type="submit"
+                  disabled={isLoading || !input.trim()}
+                  className="bg-gradient-to-br from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? (
+                    <div className="size-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <Send className="size-5" />
+                  )}
+                </Button>
+              </div>
+            </>
+          )}
         </form>
     </>
   );
